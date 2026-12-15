@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1C3356">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>1T</title>
+<style>
+:root{--bg:#DCE3EC;--panel:#F3F5F8;--card:#fff;--ink:#1A2733;--mut:#5B6B7A;--line:#AFBCCB;--acc:#2456A6;--acc2:#1C3F80;--r:#A3281E;--ok:#2B6B3E;--head:#1C3356;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121820;--panel:#19212C;--card:#1E2733;--ink:#E4EAF1;--mut:#8C9BAC;--line:#34404E;--acc:#5C8FD6;--acc2:#4A7AC0;--head:#101826;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121820;--panel:#19212C;--card:#1E2733;--ink:#E4EAF1;--mut:#8C9BAC;--line:#34404E;--acc:#5C8FD6;--acc2:#4A7AC0;--head:#101826;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#121820;--panel:#19212C;--card:#1E2733;--ink:#E4EAF1;--mut:#8C9BAC;--line:#34404E;--acc:#5C8FD6;--acc2:#4A7AC0;--head:#101826;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 "Segoe UI",Tahoma,Arial,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px)}
+button,.in{transition:background-color .15s,border-color .15s,opacity .15s,transform .08s}
+button:active{transform:scale(.96)}
+.card{transition:background-color .15s}
+.card:active{background:var(--panel)}
+#app{opacity:1;transition:opacity .14s ease}
+#app.f{opacity:0}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--head);color:#fff;border-bottom:1px solid var(--acc2)}
+header img{width:26px;height:26px;border-radius:3px}header b{font-size:15px;font-weight:600;letter-spacing:.3px}header span{color:#9FB2CC;font-size:11px;margin-left:auto}
+main{padding:0 0 180px;max-width:640px;margin:auto}
+h3{margin:0;padding:6px 10px;background:var(--panel);color:var(--mut);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.in{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:2px;background:var(--card);color:var(--ink);font:inherit;margin:8px 10px 8px 0;max-width:calc(100% - 20px)}
+.toolbar{padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.toolbar .in{margin:0}
+.card{background:var(--card);border-bottom:1px solid var(--line);padding:9px 12px;margin:0}
+.it{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.it small,.mut{color:var(--mut);display:block;font-size:12px}
+.low{color:var(--r);font-weight:700}
+.b{background:var(--acc);color:#fff;border:1px solid var(--acc2);border-radius:2px;padding:10px 14px;font:inherit;font-weight:600;font-size:13px}
+.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}.del{background:var(--r);border-color:#7E1E16;color:#fff}
+.st{display:flex;align-items:center;gap:6px;font-weight:700}
+.st button{width:30px;height:30px;border-radius:2px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line)}
+.grid .card{border-right:1px solid var(--line);border-bottom:0}.grid .card:last-child{border-right:0}
+.grid b{font-size:14px;display:block;margin:2px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--head);border-top:1px solid var(--acc2);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;border-right:1px solid var(--acc2);background:none;color:#9FB2CC;padding:12px 0;font:inherit;font-size:12px}
+nav button:last-child{border-right:0}
+nav button.on{color:#fff;font-weight:700;background:var(--acc2)}
+#cart{position:fixed;left:0;right:0;bottom:calc(45px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-top:1px solid var(--line);padding:10px 14px;max-width:640px;margin:auto;transform:translateY(100%);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease}
+#cart.show{transform:translateY(0);opacity:1;pointer-events:auto}
+#t{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%) translateY(-12px);background:var(--head);color:#fff;padding:8px 14px;border-radius:2px;z-index:99;max-width:90vw;font-size:13px;border:1px solid var(--acc2);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease}
+#t.show{transform:translateX(-50%) translateY(0);opacity:1}
+dialog{border:1px solid var(--line);border-radius:2px;padding:14px;width:min(92vw,420px);background:var(--card);color:var(--ink);opacity:0;transform:translateY(8px) scale(.98);transition:opacity .14s ease,transform .14s ease}
+dialog[open]{opacity:1;transform:translateY(0) scale(1)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h3{background:none;border:0;padding:0;margin:0 0 10px;color:var(--ink);font-size:14px;text-transform:none;letter-spacing:0}
+label{display:block;font-size:12px;color:var(--mut);margin-top:4px}
+.row{display:flex;gap:8px;margin-top:10px}.row .b{flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;padding:6px 12px;border:1px solid var(--line);border-radius:2px;background:var(--card);color:var(--ink);font:inherit;font-size:12px}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc2);font-weight:700}
+#splash{position:fixed;inset:0;background:#003C9E;display:flex;align-items:center;justify-content:center;z-index:999;transition:opacity .25s ease}
+#splash img{width:96px;height:auto;object-fit:contain;animation:pulse 1.1s ease-in-out infinite}
+#splash.hide{opacity:0;pointer-events:none}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.85}}
+/* UI polish */
+:root{--rad:6px}
+.in,.b,.st button,.it button{border-radius:var(--rad)}
+dialog{border-radius:12px;padding:16px}
+.chip{border-radius:16px;padding:7px 13px}
+.toolbar .in{margin:0;max-width:100%}
+.toolbar.row{margin-top:0}
+.card{padding:11px 14px}
+.it>div:first-child{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.it>.it{flex:0 0 auto;white-space:nowrap;gap:8px}
+.it>.it>span{min-width:52px;text-align:center}
+.it>.it>button{min-height:36px;min-width:36px;padding:6px 10px!important}
+.st button{width:36px;height:36px}
+header{padding:10px 14px}
+header img{width:30px;height:30px;border-radius:7px;object-fit:cover}
+nav{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--navpad,0px))}
+nav button{padding:13px 0 12px}
+nav button.on{box-shadow:inset 0 3px 0 #7FA6E0}
+#cart{bottom:calc(46px + env(safe-area-inset-bottom,0px) + var(--navpad,0px))}
+main{padding-bottom:200px}
+</style></head>
+<body>
+<div id="splash"><img src="splash.jpg" alt=""></div>
+<header><img src="icon.png" alt="" onerror="this.style.display='none'"><b>1T</b><span>Special Pro Plus Beta 1.0</span></header>
+<main id="app"></main>
+<div id="cart"></div><nav></nav><div id="t"></div><dialog id="d"></dialog>
+<input type="file" id="f" accept=".json,application/json" hidden>
+<script>
+const CUR={UAH:{s:'₴',n:'Гривна'},USD:{s:'$',n:'Доллар'},EUR:{s:'€',n:'Евро'},CNY:{s:'¥',n:'Юань'}};
+const UNIT_ORDER=['pcs','kg','l','m','pack'];
+const UNIT_NAMES={
+  ru:{pcs:'шт',kg:'кг',l:'л',m:'м',pack:'уп'},
+  uk:{pcs:'шт',kg:'кг',l:'л',m:'м',pack:'уп'},
+  en:{pcs:'pcs',kg:'kg',l:'l',m:'m',pack:'pack'},
+  pl:{pcs:'szt',kg:'kg',l:'l',m:'m',pack:'op'},
+  de:{pcs:'Stk',kg:'kg',l:'l',m:'m',pack:'Pck'},
+  fr:{pcs:'pcs',kg:'kg',l:'l',m:'m',pack:'paq'},
+  es:{pcs:'uds',kg:'kg',l:'l',m:'m',pack:'paq'},
+  it:{pcs:'pz',kg:'kg',l:'l',m:'m',pack:'conf'},
+  zh:{pcs:'件',kg:'kg',l:'升',m:'米',pack:'包'},
+  tr:{pcs:'adet',kg:'kg',l:'l',m:'m',pack:'paket'}
+};
+const unitN=u=>(UNIT_NAMES[lang]||UNIT_NAMES.ru)[u||'pcs'];
+const K='1t-db',E=()=>({products:[],clients:[],sales:[],rates:{UAH:1,USD:42,EUR:45,CNY:5.8}});
+function migrate(){
+  db.rates=Object.assign({UAH:1,USD:42,EUR:45,CNY:5.8},db.rates||{});
+  (db.products||[]).forEach(p=>{if(!p.cur)p.cur='UAH';if(p.note==null)p.note='';if(!p.unit)p.unit='pcs';if(p.cost==null)p.cost=0;if(p.cat==null)p.cat='';if(p.pin==null)p.pin=false;if(p.sku==null)p.sku=''});
+  (db.clients||[]).forEach(c=>{if(c.debt==null)c.debt=0});
+  (db.sales||[]).forEach(s=>{if(s.paid==null)s.paid=true;if(s.refunded==null)s.refunded=false});
+  if(!db.lang)db.lang='ru';
+  if(db.lastSeller==null)db.lastSeller='';
+  if(!Array.isArray(db.expenses))db.expenses=[];
+  if(db.lastBackup==null)db.lastBackup=0;
+  if(!Array.isArray(db.suppliers))db.suppliers=[];
+  if(db.priceMode!=='wholesale')db.priceMode='retail';
+  if(!Array.isArray(db.purchases))db.purchases=[];
+  if(db.backupSnooze==null)db.backupSnooze=0;
+  if(!db.theme)db.theme='system';
+  if(!db.biz)db.biz={name:'',tax:'',address:''};
+  if(!db.archive)db.archive=[];
+  (db.archive||[]).forEach(a=>{if(!a.unit)a.unit='pcs';if(a.cost==null)a.cost=0;if(a.cat==null)a.cat=''});
+  checkArchive();
+}
+function checkArchive(){
+  const now=Date.now();
+  const before=db.archive.length;
+  db.archive=db.archive.filter(a=>!a.due||new Date(a.due+'T23:59:59').getTime()>=now);
+  if(db.archive.length!==before)try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}
+}
+let db=(()=>{try{return JSON.parse(localStorage.getItem(K))||E()}catch(e){return E()}})();
+migrate();
+applyTheme();
+/* ---------- Локализация ---------- */
+const LANG_ORDER=['uk','ru','en','pl','de','fr','es','it','zh','tr'];
+const NAMES={
+  uk:{uk:'Українська',en:'Англійська',pl:'Польська',de:'Німецька',fr:'Французька',es:'Іспанська',it:'Італійська',zh:'Китайська',tr:'Турецька'},
+  ru:{uk:'Украинский',en:'Английский',pl:'Польский',de:'Немецкий',fr:'Французский',es:'Испанский',it:'Итальянский',zh:'Китайский',tr:'Турецкий'},
+  en:{uk:'Ukrainian',en:'English',pl:'Polish',de:'German',fr:'French',es:'Spanish',it:'Italian',zh:'Chinese',tr:'Turkish'},
+  pl:{uk:'Ukraiński',en:'Angielski',pl:'Polski',de:'Niemiecki',fr:'Francuski',es:'Hiszpański',it:'Włoski',zh:'Chiński',tr:'Turecki'},
+  de:{uk:'Ukrainisch',en:'Englisch',pl:'Polnisch',de:'Deutsch',fr:'Französisch',es:'Spanisch',it:'Italienisch',zh:'Chinesisch',tr:'Türkisch'},
+  fr:{uk:'Ukrainien',en:'Anglais',pl:'Polonais',de:'Allemand',fr:'Français',es:'Espagnol',it:'Italien',zh:'Chinois',tr:'Turc'},
+  es:{uk:'Ucraniano',en:'Inglés',pl:'Polaco',de:'Alemán',fr:'Francés',es:'Español',it:'Italiano',zh:'Chino',tr:'Turco'},
+  it:{uk:'Ucraino',en:'Inglese',pl:'Polacco',de:'Tedesco',fr:'Francese',es:'Spagnolo',it:'Italiano',zh:'Cinese',tr:'Turco'},
+  zh:{uk:'乌克兰语',en:'英语',pl:'波兰语',de:'德语',fr:'法语',es:'西班牙语',it:'意大利语',zh:'中文',tr:'土耳其语'},
+  tr:{uk:'Ukraynaca',en:'İngilizce',pl:'Lehçe',de:'Almanca',fr:'Fransızca',es:'İspanyolca',it:'İtalyanca',zh:'Çince',tr:'Türkçe'}
+};
+LANG_ORDER.forEach(k=>{NAMES[k]=NAMES[k]||{};NAMES[k].ru='RUSSIAN'});
+const STR={
+  ru:{nav_sale:'Касса',nav_prod:'Товары',nav_cli:'Клиенты',nav_rep:'Отчёты',nav_set:'Настройки',btn_new_product:'+ Новый товар',btn_new_client:'+ Новый клиент',search_product:'Поиск товара',search_client:'Поиск клиента',btn_checkout:'Оформить',btn_clear:'Очистить',btn_confirm:'Подтвердить',btn_cancel:'Отмена',btn_delete:'Удалить',btn_save:'Сохранить',btn_save_more:'+ Ещё',btn_export:'Выгрузить',btn_import:'Загрузить',btn_edit_rates:'Изменить курсы',h_low_stock:'Заканчивается',h_top:'Лучшие товары',h_sales:'Продажи',h_db:'База данных',h_rates:'Курсы валют',lbl_price:'Цена',lbl_currency:'Валюта',lbl_qty:'Остаток, шт',lbl_min:'Минимальный остаток (для предупреждения)',lbl_phone:'Телефон',lbl_client:'Клиент',opt_no_client:'Без клиента',lbl_product_name:'Название',lbl_client_name:'Имя',title_confirm_sale:'Подтверждение продажи',title_edit_product:'Товар',title_new_product:'Новый товар',title_edit_client:'Клиент',title_new_client:'Новый клиент',empty_products:'Товаров нет. Нажмите «Новый товар».',empty_clients:'Клиентов пока нет.',empty_search:'Ничего не найдено.',empty_sale:'Пока нет товаров. Добавьте первый на вкладке «Товары».',settings_lang_label:'Язык интерфейса',period_today:'Сегодня',period_week:'7 дней',period_all:'Всё время',cat_none:'Без категории',btn_export_list:'Список товаров',btn_share:'Поделиться',settings_theme_label:'Тема оформления',theme_system:'Системная',theme_light:'Светлая',theme_dark:'Тёмная',settings_biz_label:'Реквизиты для чека',lbl_biz_name:'Название (ФОП, магазин)',lbl_biz_tax:'Налоговый номер',lbl_biz_address:'Адрес',biz_note:'Только для вида чека. Это не фискальный документ и не замена кассового аппарата (ПРРО).',btn_edit_biz:'Изменить реквизиты',lbl_sku:'Артикул',lbl_theme:'Тема',opt_theme_auto:'Системная',opt_theme_light:'Светлая',opt_theme_dark:'Тёмная',nav_arch:'Архив',btn_new_archive:'+ В архив',lbl_note:'Заметка',lbl_due:'Срок (до какой даты)',btn_move:'→ Товары',empty_archive:'Архив пуст.',title_edit_archive:'Запись архива',title_new_archive:'В архив',lbl_unit:'Единица',lbl_cost:'Себестоимость',lbl_cat:'Категория',lbl_payment:'Оплата',opt_paid:'Оплачено',opt_credit:'В долг',lbl_debt:'Долг',btn_pay_debt:'Принять оплату',h_profit:'Прибыль',btn_refund:'Вернуть',confirm_refund:'Вернуть товар и отменить продажу?',toast_refunded:'Продажа возвращена',confirm_dup:'Товар с таким названием уже есть, но сохранено'},
+  uk:{nav_sale:'Каса',nav_prod:'Товари',nav_cli:'Клієнти',nav_rep:'Звіти',nav_set:'Налаштування',btn_new_product:'+ Новий товар',btn_new_client:'+ Новий клієнт',search_product:'Пошук товару',search_client:'Пошук клієнта',btn_checkout:'Оформити',btn_clear:'Очистити',btn_confirm:'Підтвердити',btn_cancel:'Скасувати',btn_delete:'Видалити',btn_save:'Зберегти',btn_save_more:'+ Ще',btn_export:'Вивантажити',btn_import:'Завантажити',btn_edit_rates:'Змінити курси',h_low_stock:'Закінчується',h_top:'Найкращі товари',h_sales:'Продажі',h_db:'База даних',h_rates:'Курси валют',lbl_price:'Ціна',lbl_currency:'Валюта',lbl_qty:'Залишок, шт',lbl_min:'Мінімальний залишок (для попередження)',lbl_phone:'Телефон',lbl_client:'Клієнт',opt_no_client:'Без клієнта',lbl_product_name:'Назва',lbl_client_name:'Ім’я',title_confirm_sale:'Підтвердження продажу',title_edit_product:'Товар',title_new_product:'Новий товар',title_edit_client:'Клієнт',title_new_client:'Новий клієнт',empty_products:'Товарів немає. Натисніть «Новий товар».',empty_clients:'Клієнтів поки немає.',empty_search:'Нічого не знайдено.',empty_sale:'Поки немає товарів. Додайте перший на вкладці «Товари».',settings_lang_label:'Мова інтерфейсу',period_today:'Сьогодні',period_week:'7 днів',period_all:'Весь час',cat_none:'Без категорії',btn_export_list:'Список товарів',btn_share:'Поділитися',settings_theme_label:'Тема оформлення',theme_system:'Системна',theme_light:'Світла',theme_dark:'Темна',settings_biz_label:'Реквізити для чека',lbl_biz_name:'Назва (ФОП, магазин)',lbl_biz_tax:'Податковий номер',lbl_biz_address:'Адреса',biz_note:'Лише для вигляду чека. Це не фіскальний документ і не заміна касового апарата (ПРРО).',btn_edit_biz:'Змінити реквізити',lbl_sku:'Артикул',lbl_theme:'Тема',opt_theme_auto:'Системна',opt_theme_light:'Світла',opt_theme_dark:'Темна',nav_arch:'Архів',btn_new_archive:'+ В архів',lbl_note:'Нотатка',lbl_due:'Термін (до якої дати)',btn_move:'→ Товари',empty_archive:'Архів порожній.',title_edit_archive:'Запис архіву',title_new_archive:'В архів',lbl_unit:'Одиниця',lbl_cost:'Собівартість',lbl_cat:'Категорія',lbl_payment:'Оплата',opt_paid:'Оплачено',opt_credit:'В борг',lbl_debt:'Борг',btn_pay_debt:'Прийняти оплату',h_profit:'Прибуток',btn_refund:'Повернути',confirm_refund:'Повернути товар і скасувати продаж?',toast_refunded:'Продаж повернено',confirm_dup:'Товар з такою назвою вже є, але збережено'},
+  en:{nav_sale:'Register',nav_prod:'Products',nav_cli:'Clients',nav_rep:'Reports',nav_set:'Settings',btn_new_product:'+ New product',btn_new_client:'+ New client',search_product:'Search product',search_client:'Search client',btn_checkout:'Checkout',btn_clear:'Clear',btn_confirm:'Confirm',btn_cancel:'Cancel',btn_delete:'Delete',btn_save:'Save',btn_save_more:'+ Add more',btn_export:'Export',btn_import:'Import',btn_edit_rates:'Edit rates',h_low_stock:'Low stock',h_top:'Top products',h_sales:'Sales',h_db:'Database',h_rates:'Exchange rates',lbl_price:'Price',lbl_currency:'Currency',lbl_qty:'Stock, pcs',lbl_min:'Minimum stock (for warning)',lbl_phone:'Phone',lbl_client:'Client',opt_no_client:'No client',lbl_product_name:'Name',lbl_client_name:'Name',title_confirm_sale:'Confirm sale',title_edit_product:'Product',title_new_product:'New product',title_edit_client:'Client',title_new_client:'New client',empty_products:'No products yet. Tap "New product".',empty_clients:'No clients yet.',empty_search:'Nothing found.',empty_sale:'No products yet. Add the first one on the "Products" tab.',settings_lang_label:'Interface language',period_today:'Today',period_week:'7 days',period_all:'All time',cat_none:'Uncategorized',btn_export_list:'Stock list',btn_share:'Share',settings_theme_label:'Theme',theme_system:'System',theme_light:'Light',theme_dark:'Dark',settings_biz_label:'Receipt details',lbl_biz_name:'Business name',lbl_biz_tax:'Tax ID',lbl_biz_address:'Address',biz_note:'For display on receipts only. This is not a fiscal document and does not replace a certified cash register.',btn_edit_biz:'Edit details',lbl_sku:'SKU',lbl_theme:'Theme',opt_theme_auto:'System',opt_theme_light:'Light',opt_theme_dark:'Dark',nav_arch:'Archive',btn_new_archive:'+ To archive',lbl_note:'Note',lbl_due:'Due date',btn_move:'→ Products',empty_archive:'Archive is empty.',title_edit_archive:'Archive item',title_new_archive:'To archive',lbl_unit:'Unit',lbl_cost:'Cost price',lbl_cat:'Category',lbl_payment:'Payment',opt_paid:'Paid',opt_credit:'On credit',lbl_debt:'Debt',btn_pay_debt:'Record payment',h_profit:'Profit',btn_refund:'Refund',confirm_refund:'Restock item and cancel this sale?',toast_refunded:'Sale refunded',confirm_dup:'A product with this name already exists, saved anyway'},
+  pl:{nav_sale:'Kasa',nav_prod:'Towary',nav_cli:'Klienci',nav_rep:'Raporty',nav_set:'Ustawienia',btn_new_product:'+ Nowy towar',btn_new_client:'+ Nowy klient',search_product:'Szukaj towaru',search_client:'Szukaj klienta',btn_checkout:'Sfinalizuj',btn_clear:'Wyczyść',btn_confirm:'Potwierdź',btn_cancel:'Anuluj',btn_delete:'Usuń',btn_save:'Zapisz',btn_save_more:'+ Jeszcze',btn_export:'Eksportuj',btn_import:'Importuj',btn_edit_rates:'Zmień kursy',h_low_stock:'Kończy się',h_top:'Najlepsze towary',h_sales:'Sprzedaż',h_db:'Baza danych',h_rates:'Kursy walut',lbl_price:'Cena',lbl_currency:'Waluta',lbl_qty:'Stan, szt.',lbl_min:'Minimalny stan (ostrzeżenie)',lbl_phone:'Telefon',lbl_client:'Klient',opt_no_client:'Bez klienta',lbl_product_name:'Nazwa',lbl_client_name:'Imię',title_confirm_sale:'Potwierdzenie sprzedaży',title_edit_product:'Towar',title_new_product:'Nowy towar',title_edit_client:'Klient',title_new_client:'Nowy klient',empty_products:'Brak towarów. Naciśnij «Nowy towar».',empty_clients:'Brak klientów.',empty_search:'Nic nie znaleziono.',empty_sale:'Jeszcze nie ma towarów. Dodaj pierwszy w zakładce «Towary».',settings_lang_label:'Język interfejsu',period_today:'Dziś',period_week:'7 dni',period_all:'Cały czas',cat_none:'Bez kategorii',btn_export_list:'Lista towarów',btn_share:'Udostępnij',settings_theme_label:'Motyw',theme_system:'Systemowy',theme_light:'Jasny',theme_dark:'Ciemny',settings_biz_label:'Dane na paragonie',lbl_biz_name:'Nazwa firmy',lbl_biz_tax:'NIP',lbl_biz_address:'Adres',biz_note:'Tylko do wyglądu paragonu. To nie jest dokument fiskalny ani zamiennik kasy fiskalnej.',btn_edit_biz:'Zmień dane',lbl_sku:'SKU',lbl_theme:'Motyw',opt_theme_auto:'Systemowy',opt_theme_light:'Jasny',opt_theme_dark:'Ciemny',nav_arch:'Archiwum',btn_new_archive:'+ Do archiwum',lbl_note:'Notatka',lbl_due:'Termin (do jakiej daty)',btn_move:'→ Towary',empty_archive:'Archiwum jest puste.',title_edit_archive:'Wpis archiwum',title_new_archive:'Do archiwum',lbl_unit:'Jednostka',lbl_cost:'Cena zakupu',lbl_cat:'Kategoria',lbl_payment:'Płatność',opt_paid:'Opłacone',opt_credit:'Na kredyt',lbl_debt:'Dług',btn_pay_debt:'Zapisz spłatę',h_profit:'Zysk',btn_refund:'Zwrot',confirm_refund:'Zwrócić towar i anulować sprzedaż?',toast_refunded:'Sprzedaż zwrócona',confirm_dup:'Towar o tej nazwie już istnieje, ale zapisano'},
+  de:{nav_sale:'Kasse',nav_prod:'Waren',nav_cli:'Kunden',nav_rep:'Berichte',nav_set:'Einstellungen',btn_new_product:'+ Neue Ware',btn_new_client:'+ Neuer Kunde',search_product:'Ware suchen',search_client:'Kunde suchen',btn_checkout:'Abschließen',btn_clear:'Leeren',btn_confirm:'Bestätigen',btn_cancel:'Abbrechen',btn_delete:'Löschen',btn_save:'Speichern',btn_save_more:'+ Weitere',btn_export:'Exportieren',btn_import:'Importieren',btn_edit_rates:'Kurse ändern',h_low_stock:'Geht zur Neige',h_top:'Top-Waren',h_sales:'Verkäufe',h_db:'Datenbank',h_rates:'Wechselkurse',lbl_price:'Preis',lbl_currency:'Währung',lbl_qty:'Bestand, Stk.',lbl_min:'Mindestbestand (Warnung)',lbl_phone:'Telefon',lbl_client:'Kunde',opt_no_client:'Ohne Kunden',lbl_product_name:'Name',lbl_client_name:'Name',title_confirm_sale:'Verkauf bestätigen',title_edit_product:'Ware',title_new_product:'Neue Ware',title_edit_client:'Kunde',title_new_client:'Neuer Kunde',empty_products:'Noch keine Waren. Tippe auf „Neue Ware“.',empty_clients:'Noch keine Kunden.',empty_search:'Nichts gefunden.',empty_sale:'Noch keine Waren. Füge die erste im Tab „Waren“ hinzu.',settings_lang_label:'Sprache der Oberfläche',period_today:'Heute',period_week:'7 Tage',period_all:'Gesamt',cat_none:'Ohne Kategorie',btn_export_list:'Warenliste',btn_share:'Teilen',settings_theme_label:'Design',theme_system:'System',theme_light:'Hell',theme_dark:'Dunkel',settings_biz_label:'Angaben für den Beleg',lbl_biz_name:'Firmenname',lbl_biz_tax:'Steuernummer',lbl_biz_address:'Adresse',biz_note:'Nur für die Beleganzeige. Kein Fiskaldokument und kein Ersatz für eine zertifizierte Registrierkasse.',btn_edit_biz:'Angaben ändern',lbl_sku:'Artikelnummer',lbl_theme:'Design',opt_theme_auto:'System',opt_theme_light:'Hell',opt_theme_dark:'Dunkel',nav_arch:'Archiv',btn_new_archive:'+ Ins Archiv',lbl_note:'Notiz',lbl_due:'Frist (bis wann)',btn_move:'→ Waren',empty_archive:'Archiv ist leer.',title_edit_archive:'Archiveintrag',title_new_archive:'Ins Archiv',lbl_unit:'Einheit',lbl_cost:'Einkaufspreis',lbl_cat:'Kategorie',lbl_payment:'Zahlung',opt_paid:'Bezahlt',opt_credit:'Auf Kredit',lbl_debt:'Schulden',btn_pay_debt:'Zahlung erfassen',h_profit:'Gewinn',btn_refund:'Rückgabe',confirm_refund:'Ware zurücknehmen und Verkauf stornieren?',toast_refunded:'Verkauf storniert',confirm_dup:'Eine Ware mit diesem Namen existiert bereits, trotzdem gespeichert'},
+  fr:{nav_sale:'Caisse',nav_prod:'Produits',nav_cli:'Clients',nav_rep:'Rapports',nav_set:'Paramètres',btn_new_product:'+ Nouveau produit',btn_new_client:'+ Nouveau client',search_product:'Rechercher un produit',search_client:'Rechercher un client',btn_checkout:'Valider',btn_clear:'Vider',btn_confirm:'Confirmer',btn_cancel:'Annuler',btn_delete:'Supprimer',btn_save:'Enregistrer',btn_save_more:'+ Encore',btn_export:'Exporter',btn_import:'Importer',btn_edit_rates:'Modifier les taux',h_low_stock:'Stock faible',h_top:'Meilleurs produits',h_sales:'Ventes',h_db:'Base de données',h_rates:'Taux de change',lbl_price:'Prix',lbl_currency:'Devise',lbl_qty:'Stock, pcs',lbl_min:'Stock minimum (alerte)',lbl_phone:'Téléphone',lbl_client:'Client',opt_no_client:'Sans client',lbl_product_name:'Nom',lbl_client_name:'Nom',title_confirm_sale:'Confirmation de la vente',title_edit_product:'Produit',title_new_product:'Nouveau produit',title_edit_client:'Client',title_new_client:'Nouveau client',empty_products:'Aucun produit. Appuyez sur « Nouveau produit ».',empty_clients:"Aucun client pour l'instant.",empty_search:'Aucun résultat.',empty_sale:'Aucun produit pour l’instant. Ajoutez-en un dans l’onglet « Produits ».',settings_lang_label:"Langue de l'interface",period_today:"Aujourd'hui",period_week:'7 jours',period_all:'Toute la période',cat_none:'Sans catégorie',btn_export_list:'Liste des produits',btn_share:'Partager',settings_theme_label:'Thème',theme_system:'Système',theme_light:'Clair',theme_dark:'Sombre',settings_biz_label:'Coordonnées pour le reçu',lbl_biz_name:'Nom de l’entreprise',lbl_biz_tax:'Numéro fiscal',lbl_biz_address:'Adresse',biz_note:'Uniquement pour l’affichage du reçu. Ce n’est pas un document fiscal ni un substitut à une caisse enregistreuse certifiée.',btn_edit_biz:'Modifier',lbl_sku:'Référence',lbl_theme:'Thème',opt_theme_auto:'Système',opt_theme_light:'Clair',opt_theme_dark:'Sombre',nav_arch:'Archive',btn_new_archive:'+ Vers l’archive',lbl_note:'Note',lbl_due:'Échéance (jusqu’à quand)',btn_move:'→ Produits',empty_archive:'L’archive est vide.',title_edit_archive:'Élément d’archive',title_new_archive:'Vers l’archive',lbl_unit:'Unité',lbl_cost:'Prix d’achat',lbl_cat:'Catégorie',lbl_payment:'Paiement',opt_paid:'Payé',opt_credit:'À crédit',lbl_debt:'Dette',btn_pay_debt:'Enregistrer un paiement',h_profit:'Bénéfice',btn_refund:'Retour',confirm_refund:'Remettre en stock et annuler la vente ?',toast_refunded:'Vente annulée',confirm_dup:'Un produit portant ce nom existe déjà, enregistré quand même'},
+  es:{nav_sale:'Caja',nav_prod:'Productos',nav_cli:'Clientes',nav_rep:'Informes',nav_set:'Ajustes',btn_new_product:'+ Nuevo producto',btn_new_client:'+ Nuevo cliente',search_product:'Buscar producto',search_client:'Buscar cliente',btn_checkout:'Finalizar',btn_clear:'Vaciar',btn_confirm:'Confirmar',btn_cancel:'Cancelar',btn_delete:'Eliminar',btn_save:'Guardar',btn_save_more:'+ Otro',btn_export:'Exportar',btn_import:'Importar',btn_edit_rates:'Cambiar tasas',h_low_stock:'Se agota',h_top:'Productos top',h_sales:'Ventas',h_db:'Base de datos',h_rates:'Tasas de cambio',lbl_price:'Precio',lbl_currency:'Moneda',lbl_qty:'Stock, uds.',lbl_min:'Stock mínimo (aviso)',lbl_phone:'Teléfono',lbl_client:'Cliente',opt_no_client:'Sin cliente',lbl_product_name:'Nombre',lbl_client_name:'Nombre',title_confirm_sale:'Confirmar venta',title_edit_product:'Producto',title_new_product:'Nuevo producto',title_edit_client:'Cliente',title_new_client:'Nuevo cliente',empty_products:'Aún no hay productos. Pulsa «Nuevo producto».',empty_clients:'Aún no hay clientes.',empty_search:'No se encontró nada.',empty_sale:'Aún no hay productos. Añade el primero en la pestaña «Productos».',settings_lang_label:'Idioma de la interfaz',period_today:'Hoy',period_week:'7 días',period_all:'Todo el tiempo',cat_none:'Sin categoría',btn_export_list:'Lista de productos',btn_share:'Compartir',settings_theme_label:'Tema',theme_system:'Sistema',theme_light:'Claro',theme_dark:'Oscuro',settings_biz_label:'Datos para el recibo',lbl_biz_name:'Nombre del negocio',lbl_biz_tax:'Número fiscal',lbl_biz_address:'Dirección',biz_note:'Solo para mostrar en el recibo. No es un documento fiscal ni sustituye a una caja registradora certificada.',btn_edit_biz:'Editar datos',lbl_sku:'SKU',lbl_theme:'Tema',opt_theme_auto:'Sistema',opt_theme_light:'Claro',opt_theme_dark:'Oscuro',nav_arch:'Archivo',btn_new_archive:'+ Al archivo',lbl_note:'Nota',lbl_due:'Fecha límite',btn_move:'→ Productos',empty_archive:'El archivo está vacío.',title_edit_archive:'Elemento de archivo',title_new_archive:'Al archivo',lbl_unit:'Unidad',lbl_cost:'Precio de coste',lbl_cat:'Categoría',lbl_payment:'Pago',opt_paid:'Pagado',opt_credit:'A crédito',lbl_debt:'Deuda',btn_pay_debt:'Registrar pago',h_profit:'Ganancia',btn_refund:'Devolver',confirm_refund:'¿Reponer el producto y anular la venta?',toast_refunded:'Venta anulada',confirm_dup:'Ya existe un producto con ese nombre, guardado de todos modos'},
+  it:{nav_sale:'Cassa',nav_prod:'Prodotti',nav_cli:'Clienti',nav_rep:'Report',nav_set:'Impostazioni',btn_new_product:'+ Nuovo prodotto',btn_new_client:'+ Nuovo cliente',search_product:'Cerca prodotto',search_client:'Cerca cliente',btn_checkout:'Conferma ordine',btn_clear:'Svuota',btn_confirm:'Conferma',btn_cancel:'Annulla',btn_delete:'Elimina',btn_save:'Salva',btn_save_more:'+ Altro',btn_export:'Esporta',btn_import:'Importa',btn_edit_rates:'Modifica tassi',h_low_stock:'In esaurimento',h_top:'Prodotti migliori',h_sales:'Vendite',h_db:'Database',h_rates:'Tassi di cambio',lbl_price:'Prezzo',lbl_currency:'Valuta',lbl_qty:'Scorta, pz',lbl_min:'Scorta minima (avviso)',lbl_phone:'Telefono',lbl_client:'Cliente',opt_no_client:'Nessun cliente',lbl_product_name:'Nome',lbl_client_name:'Nome',title_confirm_sale:'Conferma vendita',title_edit_product:'Prodotto',title_new_product:'Nuovo prodotto',title_edit_client:'Cliente',title_new_client:'Nuovo cliente',empty_products:'Nessun prodotto. Tocca «Nuovo prodotto».',empty_clients:'Nessun cliente ancora.',empty_search:'Nessun risultato.',empty_sale:'Nessun prodotto ancora. Aggiungine uno nella scheda «Prodotti».',settings_lang_label:"Lingua dell'interfaccia",period_today:'Oggi',period_week:'7 giorni',period_all:'Tutto il periodo',cat_none:'Senza categoria',btn_export_list:'Elenco prodotti',btn_share:'Condividi',settings_theme_label:'Tema',theme_system:'Sistema',theme_light:'Chiaro',theme_dark:'Scuro',settings_biz_label:'Dati per la ricevuta',lbl_biz_name:'Nome attività',lbl_biz_tax:'Partita IVA',lbl_biz_address:'Indirizzo',biz_note:'Solo per la visualizzazione sulla ricevuta. Non è un documento fiscale né sostituisce un registratore di cassa certificato.',btn_edit_biz:'Modifica dati',lbl_sku:'Codice articolo',lbl_theme:'Tema',opt_theme_auto:'Sistema',opt_theme_light:'Chiaro',opt_theme_dark:'Scuro',nav_arch:'Archivio',btn_new_archive:'+ In archivio',lbl_note:'Nota',lbl_due:'Scadenza (entro quando)',btn_move:'→ Prodotti',empty_archive:'L’archivio è vuoto.',title_edit_archive:'Voce d’archivio',title_new_archive:'In archivio',lbl_unit:'Unità',lbl_cost:'Prezzo di costo',lbl_cat:'Categoria',lbl_payment:'Pagamento',opt_paid:'Pagato',opt_credit:'A credito',lbl_debt:'Debito',btn_pay_debt:'Registra pagamento',h_profit:'Profitto',btn_refund:'Reso',confirm_refund:'Ripristinare la scorta e annullare la vendita?',toast_refunded:'Vendita annullata',confirm_dup:'Esiste già un prodotto con questo nome, salvato comunque'},
+  zh:{nav_sale:'收银',nav_prod:'商品',nav_cli:'客户',nav_rep:'报表',nav_set:'设置',btn_new_product:'+ 新商品',btn_new_client:'+ 新客户',search_product:'搜索商品',search_client:'搜索客户',btn_checkout:'结账',btn_clear:'清空',btn_confirm:'确认',btn_cancel:'取消',btn_delete:'删除',btn_save:'保存',btn_save_more:'+ 继续添加',btn_export:'导出',btn_import:'导入',btn_edit_rates:'修改汇率',h_low_stock:'库存不足',h_top:'畅销商品',h_sales:'销售',h_db:'数据库',h_rates:'汇率',lbl_price:'价格',lbl_currency:'货币',lbl_qty:'库存数量',lbl_min:'最低库存（预警）',lbl_phone:'电话',lbl_client:'客户',opt_no_client:'无客户',lbl_product_name:'名称',lbl_client_name:'姓名',title_confirm_sale:'确认销售',title_edit_product:'商品',title_new_product:'新商品',title_edit_client:'客户',title_new_client:'新客户',empty_products:'暂无商品，点击"新商品"。',empty_clients:'暂无客户。',empty_search:'未找到。',empty_sale:'暂无商品，请在"商品"页签中添加第一个。',settings_lang_label:'界面语言',period_today:'今天',period_week:'7天',period_all:'全部',cat_none:'无分类',btn_export_list:'库存清单',btn_share:'分享',settings_theme_label:'主题',theme_system:'跟随系统',theme_light:'浅色',theme_dark:'深色',settings_biz_label:'小票信息',lbl_biz_name:'商户名称',lbl_biz_tax:'税号',lbl_biz_address:'地址',biz_note:'仅用于小票显示，不是正式发票，也不能替代认证收银设备。',btn_edit_biz:'修改信息',lbl_sku:'货号',lbl_theme:'主题',opt_theme_auto:'跟随系统',opt_theme_light:'浅色',opt_theme_dark:'深色',nav_arch:'归档',btn_new_archive:'+ 加入归档',lbl_note:'备注',lbl_due:'截止日期',btn_move:'→ 商品',empty_archive:'归档为空。',title_edit_archive:'归档项',title_new_archive:'加入归档',lbl_unit:'单位',lbl_cost:'成本价',lbl_cat:'分类',lbl_payment:'付款方式',opt_paid:'已付款',opt_credit:'赊账',lbl_debt:'欠款',btn_pay_debt:'记录还款',h_profit:'利润',btn_refund:'退货',confirm_refund:'退回库存并取消此次销售？',toast_refunded:'已退货',confirm_dup:'已存在同名商品，但已保存'},
+  tr:{nav_sale:'Kasa',nav_prod:'Ürünler',nav_cli:'Müşteriler',nav_rep:'Raporlar',nav_set:'Ayarlar',btn_new_product:'+ Yeni ürün',btn_new_client:'+ Yeni müşteri',search_product:'Ürün ara',search_client:'Müşteri ara',btn_checkout:'Tamamla',btn_clear:'Temizle',btn_confirm:'Onayla',btn_cancel:'İptal',btn_delete:'Sil',btn_save:'Kaydet',btn_save_more:'+ Bir tane daha',btn_export:'Dışa aktar',btn_import:'İçe aktar',btn_edit_rates:'Kurları değiştir',h_low_stock:'Azalıyor',h_top:'En çok satan',h_sales:'Satışlar',h_db:'Veritabanı',h_rates:'Döviz kurları',lbl_price:'Fiyat',lbl_currency:'Para birimi',lbl_qty:'Stok, adet',lbl_min:'Minimum stok (uyarı için)',lbl_phone:'Telefon',lbl_client:'Müşteri',opt_no_client:'Müşteri yok',lbl_product_name:'Ad',lbl_client_name:'Ad',title_confirm_sale:'Satışı onayla',title_edit_product:'Ürün',title_new_product:'Yeni ürün',title_edit_client:'Müşteri',title_new_client:'Yeni müşteri',empty_products:'Henüz ürün yok. "Yeni ürün"e dokunun.',empty_clients:'Henüz müşteri yok.',empty_search:'Sonuç bulunamadı.',empty_sale:'Henüz ürün yok. "Ürünler" sekmesinden ekleyin.',settings_lang_label:'Arayüz dili',period_today:'Bugün',period_week:'7 gün',period_all:'Tüm zamanlar',cat_none:'Kategorisiz',btn_export_list:'Stok listesi',btn_share:'Paylaş',settings_theme_label:'Tema',theme_system:'Sistem',theme_light:'Açık',theme_dark:'Koyu',settings_biz_label:'Fiş bilgileri',lbl_biz_name:'İşletme adı',lbl_biz_tax:'Vergi numarası',lbl_biz_address:'Adres',biz_note:'Yalnızca fiş görünümü içindir. Resmi bir belge değildir ve onaylı bir yazar kasanın yerini tutmaz.',btn_edit_biz:'Bilgileri düzenle',lbl_sku:'Ürün kodu',lbl_theme:'Tema',opt_theme_auto:'Sistem',opt_theme_light:'Açık',opt_theme_dark:'Koyu',nav_arch:'Arşiv',btn_new_archive:'+ Arşive ekle',lbl_note:'Not',lbl_due:'Son tarih',btn_move:'→ Ürünler',empty_archive:'Arşiv boş.',title_edit_archive:'Arşiv kaydı',title_new_archive:'Arşive ekle',lbl_unit:'Birim',lbl_cost:'Maliyet fiyatı',lbl_cat:'Kategori',lbl_payment:'Ödeme',opt_paid:'Ödendi',opt_credit:'Veresiye',lbl_debt:'Borç',btn_pay_debt:'Ödeme kaydet',h_profit:'Kâr',btn_refund:'İade',confirm_refund:'Ürün iade edilsin ve satış iptal edilsin mi?',toast_refunded:'Satış iade edildi',confirm_dup:'Bu isimde bir ürün zaten var, yine de kaydedildi'}
+};
+const STR2={
+  ru:{cat_all:'Все',cat_low:'⚠ Мало',lbl_seller:'Продавец (необязательно)',lbl_seller_short:'Продавец',h_sellers:'Продавцы',lbl_discount:'Скидка',lbl_subtotal:'Сумма',lbl_total_pay:'К оплате'},
+  uk:{cat_all:'Усі',cat_low:'⚠ Мало',lbl_seller:'Продавець (необов\'язково)',lbl_seller_short:'Продавець',h_sellers:'Продавці',lbl_discount:'Знижка',lbl_subtotal:'Сума',lbl_total_pay:'До сплати'},
+  en:{cat_all:'All',cat_low:'⚠ Low',lbl_seller:'Seller (optional)',lbl_seller_short:'Seller',h_sellers:'Sellers',lbl_discount:'Discount',lbl_subtotal:'Subtotal',lbl_total_pay:'To pay'},
+  pl:{cat_all:'Wszystkie',cat_low:'⚠ Mało',lbl_seller:'Sprzedawca (opcjonalnie)',lbl_seller_short:'Sprzedawca',h_sellers:'Sprzedawcy',lbl_discount:'Rabat',lbl_subtotal:'Suma',lbl_total_pay:'Do zapłaty'},
+  de:{cat_all:'Alle',cat_low:'⚠ Wenig',lbl_seller:'Verkäufer (optional)',lbl_seller_short:'Verkäufer',h_sellers:'Verkäufer',lbl_discount:'Rabatt',lbl_subtotal:'Zwischensumme',lbl_total_pay:'Zu zahlen'},
+  fr:{cat_all:'Tous',cat_low:'⚠ Faible',lbl_seller:'Vendeur (facultatif)',lbl_seller_short:'Vendeur',h_sellers:'Vendeurs',lbl_discount:'Remise',lbl_subtotal:'Sous-total',lbl_total_pay:'À payer'},
+  es:{cat_all:'Todos',cat_low:'⚠ Poco',lbl_seller:'Vendedor (opcional)',lbl_seller_short:'Vendedor',h_sellers:'Vendedores',lbl_discount:'Descuento',lbl_subtotal:'Subtotal',lbl_total_pay:'A pagar'},
+  it:{cat_all:'Tutti',cat_low:'⚠ Poco',lbl_seller:'Venditore (facoltativo)',lbl_seller_short:'Venditore',h_sellers:'Venditori',lbl_discount:'Sconto',lbl_subtotal:'Subtotale',lbl_total_pay:'Da pagare'},
+  zh:{cat_all:'全部',cat_low:'⚠ 库存少',lbl_seller:'销售员（可选）',lbl_seller_short:'销售员',h_sellers:'销售员',lbl_discount:'折扣',lbl_subtotal:'小计',lbl_total_pay:'应付'},
+  tr:{cat_all:'Tümü',cat_low:'⚠ Az',lbl_seller:'Satıcı (isteğe bağlı)',lbl_seller_short:'Satıcı',h_sellers:'Satıcılar',lbl_discount:'İndirim',lbl_subtotal:'Ara toplam',lbl_total_pay:'Ödenecek'}
+};
+Object.keys(STR2).forEach(k=>Object.assign(STR[k]=STR[k]||{},STR2[k]));
+const STR3={
+  ru:{pm_lbl:'Чем оплачено',pm_cash:'Наличные',pm_card:'Карта',h_pay:'Оплата',btn_hist:'История продаж',h_hist:'История продаж',btn_back:'← Назад',search_hist:'Поиск: клиент, товар, продавец',h_exp:'Расходы',btn_exp_add:'+ Расход',lbl_amount:'Сумма',lbl_exp_note:'Описание',lbl_net:'Чистая прибыль',btn_inv:'Инвентаризация',inv_hint:'Впишите фактический остаток только там, где он отличается',lbl_counted:'Факт',btn_apply:'Применить',inv_confirm:'Изменить остатки у товаров:',btn_day:'Закрыть день',h_day:'Итоги дня',lbl_photo:'Фото',btn_photo:'Выбрать фото',btn_photo_rm:'Убрать',backup_due:'Давно не было резервной копии',btn_backup_now:'Сохранить копию',lbl_revenue:'Выручка'},
+  uk:{pm_lbl:'Чим оплачено',pm_cash:'Готівка',pm_card:'Картка',h_pay:'Оплата',btn_hist:'Історія продажів',h_hist:'Історія продажів',btn_back:'← Назад',search_hist:'Пошук: клієнт, товар, продавець',h_exp:'Витрати',btn_exp_add:'+ Витрата',lbl_amount:'Сума',lbl_exp_note:'Опис',lbl_net:'Чистий прибуток',btn_inv:'Інвентаризація',inv_hint:'Впишіть фактичний залишок лише там, де він відрізняється',lbl_counted:'Факт',btn_apply:'Застосувати',inv_confirm:'Змінити залишки у товарів:',btn_day:'Закрити день',h_day:'Підсумки дня',lbl_photo:'Фото',btn_photo:'Обрати фото',btn_photo_rm:'Прибрати',backup_due:'Давно не було резервної копії',btn_backup_now:'Зберегти копію',lbl_revenue:'Виторг'},
+  en:{pm_lbl:'Paid by',pm_cash:'Cash',pm_card:'Card',h_pay:'Payment',btn_hist:'Sales history',h_hist:'Sales history',btn_back:'← Back',search_hist:'Search: client, product, seller',h_exp:'Expenses',btn_exp_add:'+ Expense',lbl_amount:'Amount',lbl_exp_note:'Description',lbl_net:'Net profit',btn_inv:'Stocktake',inv_hint:'Enter the actual count only where it differs',lbl_counted:'Actual',btn_apply:'Apply',inv_confirm:'Change stock for products:',btn_day:'Close the day',h_day:'Day summary',lbl_photo:'Photo',btn_photo:'Choose photo',btn_photo_rm:'Remove',backup_due:'No backup for a while',btn_backup_now:'Save backup',lbl_revenue:'Revenue'},
+  pl:{pm_lbl:'Forma płatności',pm_cash:'Gotówka',pm_card:'Karta',h_pay:'Płatność',btn_hist:'Historia sprzedaży',h_hist:'Historia sprzedaży',btn_back:'← Wstecz',search_hist:'Szukaj: klient, towar, sprzedawca',h_exp:'Wydatki',btn_exp_add:'+ Wydatek',lbl_amount:'Kwota',lbl_exp_note:'Opis',lbl_net:'Zysk netto',btn_inv:'Inwentaryzacja',inv_hint:'Wpisz stan faktyczny tylko tam, gdzie się różni',lbl_counted:'Stan faktyczny',btn_apply:'Zastosuj',inv_confirm:'Zmienić stany towarów:',btn_day:'Zamknij dzień',h_day:'Podsumowanie dnia',lbl_photo:'Zdjęcie',btn_photo:'Wybierz zdjęcie',btn_photo_rm:'Usuń',backup_due:'Dawno nie było kopii zapasowej',btn_backup_now:'Zapisz kopię',lbl_revenue:'Przychód'},
+  de:{pm_lbl:'Bezahlt mit',pm_cash:'Bar',pm_card:'Karte',h_pay:'Zahlung',btn_hist:'Verkaufsverlauf',h_hist:'Verkaufsverlauf',btn_back:'← Zurück',search_hist:'Suche: Kunde, Ware, Verkäufer',h_exp:'Ausgaben',btn_exp_add:'+ Ausgabe',lbl_amount:'Betrag',lbl_exp_note:'Beschreibung',lbl_net:'Nettogewinn',btn_inv:'Inventur',inv_hint:'Tatsächlichen Bestand nur bei Abweichung eintragen',lbl_counted:'Ist',btn_apply:'Übernehmen',inv_confirm:'Bestand ändern bei:',btn_day:'Tag abschließen',h_day:'Tagesabschluss',lbl_photo:'Foto',btn_photo:'Foto wählen',btn_photo_rm:'Entfernen',backup_due:'Lange keine Sicherung',btn_backup_now:'Sicherung speichern',lbl_revenue:'Umsatz'},
+  fr:{pm_lbl:'Payé par',pm_cash:'Espèces',pm_card:'Carte',h_pay:'Paiement',btn_hist:'Historique des ventes',h_hist:'Historique des ventes',btn_back:'← Retour',search_hist:'Recherche : client, produit, vendeur',h_exp:'Dépenses',btn_exp_add:'+ Dépense',lbl_amount:'Montant',lbl_exp_note:'Description',lbl_net:'Bénéfice net',btn_inv:'Inventaire',inv_hint:'Saisissez le stock réel seulement en cas d’écart',lbl_counted:'Réel',btn_apply:'Appliquer',inv_confirm:'Modifier le stock de :',btn_day:'Clôturer la journée',h_day:'Bilan du jour',lbl_photo:'Photo',btn_photo:'Choisir une photo',btn_photo_rm:'Retirer',backup_due:'Pas de sauvegarde depuis longtemps',btn_backup_now:'Enregistrer une copie',lbl_revenue:'Chiffre d’affaires'},
+  es:{pm_lbl:'Pagado con',pm_cash:'Efectivo',pm_card:'Tarjeta',h_pay:'Pago',btn_hist:'Historial de ventas',h_hist:'Historial de ventas',btn_back:'← Atrás',search_hist:'Buscar: cliente, producto, vendedor',h_exp:'Gastos',btn_exp_add:'+ Gasto',lbl_amount:'Importe',lbl_exp_note:'Descripción',lbl_net:'Beneficio neto',btn_inv:'Inventario',inv_hint:'Indique el stock real solo donde difiera',lbl_counted:'Real',btn_apply:'Aplicar',inv_confirm:'Cambiar stock de:',btn_day:'Cerrar el día',h_day:'Resumen del día',lbl_photo:'Foto',btn_photo:'Elegir foto',btn_photo_rm:'Quitar',backup_due:'Hace tiempo sin copia de seguridad',btn_backup_now:'Guardar copia',lbl_revenue:'Ingresos'},
+  it:{pm_lbl:'Pagato con',pm_cash:'Contanti',pm_card:'Carta',h_pay:'Pagamento',btn_hist:'Storico vendite',h_hist:'Storico vendite',btn_back:'← Indietro',search_hist:'Cerca: cliente, prodotto, venditore',h_exp:'Spese',btn_exp_add:'+ Spesa',lbl_amount:'Importo',lbl_exp_note:'Descrizione',lbl_net:'Utile netto',btn_inv:'Inventario',inv_hint:'Inserisci la giacenza reale solo dove differisce',lbl_counted:'Reale',btn_apply:'Applica',inv_confirm:'Modificare la giacenza di:',btn_day:'Chiudi la giornata',h_day:'Riepilogo del giorno',lbl_photo:'Foto',btn_photo:'Scegli foto',btn_photo_rm:'Rimuovi',backup_due:'Da tempo nessun backup',btn_backup_now:'Salva copia',lbl_revenue:'Ricavi'},
+  zh:{pm_lbl:'付款方式',pm_cash:'现金',pm_card:'刷卡',h_pay:'付款',btn_hist:'销售记录',h_hist:'销售记录',btn_back:'← 返回',search_hist:'搜索：客户、商品、销售员',h_exp:'支出',btn_exp_add:'+ 支出',lbl_amount:'金额',lbl_exp_note:'说明',lbl_net:'净利润',btn_inv:'盘点',inv_hint:'仅在有差异时填写实际库存',lbl_counted:'实际',btn_apply:'应用',inv_confirm:'修改以下商品库存：',btn_day:'日结',h_day:'今日汇总',lbl_photo:'照片',btn_photo:'选择照片',btn_photo_rm:'移除',backup_due:'很久没有备份了',btn_backup_now:'保存备份',lbl_revenue:'营业额'},
+  tr:{pm_lbl:'Ödeme şekli',pm_cash:'Nakit',pm_card:'Kart',h_pay:'Ödeme',btn_hist:'Satış geçmişi',h_hist:'Satış geçmişi',btn_back:'← Geri',search_hist:'Ara: müşteri, ürün, satıcı',h_exp:'Giderler',btn_exp_add:'+ Gider',lbl_amount:'Tutar',lbl_exp_note:'Açıklama',lbl_net:'Net kâr',btn_inv:'Sayım',inv_hint:'Gerçek stoğu yalnızca farklıysa girin',lbl_counted:'Gerçek',btn_apply:'Uygula',inv_confirm:'Stoğu değiştirilecek ürünler:',btn_day:'Günü kapat',h_day:'Gün özeti',lbl_photo:'Fotoğraf',btn_photo:'Fotoğraf seç',btn_photo_rm:'Kaldır',backup_due:'Uzun süredir yedek yok',btn_backup_now:'Yedeği kaydet',lbl_revenue:'Ciro'}
+};
+Object.keys(STR3).forEach(k=>Object.assign(STR[k]=STR[k]||{},STR3[k]));
+const STR4={ru:'± приход',uk:'± прихід',en:'± Stock',pl:'± Przyjęcie',de:'± Zugang',fr:'± Entrée',es:'± Entrada',it:'± Carico',zh:'± 入库',tr:'± Giriş'};
+Object.keys(STR4).forEach(k=>{STR[k]=STR[k]||{};STR[k].btn_stock=STR4[k]});
+const STR5={
+  ru:{lbl_cdisc:'Постоянная скидка, %',h_sup:'Поставщики',btn_new_sup:'+ Поставщик',btn_purchase:'+ Закупка',lbl_supplier:'Поставщик',lbl_product:'Товар',lbl_buy_price:'Закупочная цена (за единицу)',h_purchases:'Закупки',empty_sup:'Поставщиков пока нет',search_sup:'Поиск поставщика',h_chart:'Выручка за 14 дней'},
+  uk:{lbl_cdisc:'Постійна знижка, %',h_sup:'Постачальники',btn_new_sup:'+ Постачальник',btn_purchase:'+ Закупівля',lbl_supplier:'Постачальник',lbl_product:'Товар',lbl_buy_price:'Закупівельна ціна (за одиницю)',h_purchases:'Закупівлі',empty_sup:'Постачальників поки немає',search_sup:'Пошук постачальника',h_chart:'Виторг за 14 днів'},
+  en:{lbl_cdisc:'Permanent discount, %',h_sup:'Suppliers',btn_new_sup:'+ Supplier',btn_purchase:'+ Purchase',lbl_supplier:'Supplier',lbl_product:'Product',lbl_buy_price:'Purchase price (per unit)',h_purchases:'Purchases',empty_sup:'No suppliers yet',search_sup:'Search supplier',h_chart:'Revenue, last 14 days'},
+  pl:{lbl_cdisc:'Stały rabat, %',h_sup:'Dostawcy',btn_new_sup:'+ Dostawca',btn_purchase:'+ Zakup',lbl_supplier:'Dostawca',lbl_product:'Towar',lbl_buy_price:'Cena zakupu (za sztukę)',h_purchases:'Zakupy',empty_sup:'Brak dostawców',search_sup:'Szukaj dostawcy',h_chart:'Przychód z 14 dni'},
+  de:{lbl_cdisc:'Dauerrabatt, %',h_sup:'Lieferanten',btn_new_sup:'+ Lieferant',btn_purchase:'+ Einkauf',lbl_supplier:'Lieferant',lbl_product:'Ware',lbl_buy_price:'Einkaufspreis (pro Einheit)',h_purchases:'Einkäufe',empty_sup:'Noch keine Lieferanten',search_sup:'Lieferant suchen',h_chart:'Umsatz der letzten 14 Tage'},
+  fr:{lbl_cdisc:'Remise permanente, %',h_sup:'Fournisseurs',btn_new_sup:'+ Fournisseur',btn_purchase:'+ Achat',lbl_supplier:'Fournisseur',lbl_product:'Produit',lbl_buy_price:'Prix d’achat (à l’unité)',h_purchases:'Achats',empty_sup:'Aucun fournisseur',search_sup:'Rechercher un fournisseur',h_chart:'Chiffre d’affaires sur 14 jours'},
+  es:{lbl_cdisc:'Descuento permanente, %',h_sup:'Proveedores',btn_new_sup:'+ Proveedor',btn_purchase:'+ Compra',lbl_supplier:'Proveedor',lbl_product:'Producto',lbl_buy_price:'Precio de compra (por unidad)',h_purchases:'Compras',empty_sup:'Aún no hay proveedores',search_sup:'Buscar proveedor',h_chart:'Ingresos de los últimos 14 días'},
+  it:{lbl_cdisc:'Sconto permanente, %',h_sup:'Fornitori',btn_new_sup:'+ Fornitore',btn_purchase:'+ Acquisto',lbl_supplier:'Fornitore',lbl_product:'Prodotto',lbl_buy_price:'Prezzo di acquisto (per unità)',h_purchases:'Acquisti',empty_sup:'Nessun fornitore',search_sup:'Cerca fornitore',h_chart:'Ricavi degli ultimi 14 giorni'},
+  zh:{lbl_cdisc:'长期折扣，%',h_sup:'供应商',btn_new_sup:'+ 供应商',btn_purchase:'+ 进货',lbl_supplier:'供应商',lbl_product:'商品',lbl_buy_price:'进货价（每件）',h_purchases:'进货记录',empty_sup:'暂无供应商',search_sup:'搜索供应商',h_chart:'近14天营业额'},
+  tr:{lbl_cdisc:'Kalıcı indirim, %',h_sup:'Tedarikçiler',btn_new_sup:'+ Tedarikçi',btn_purchase:'+ Alım',lbl_supplier:'Tedarikçi',lbl_product:'Ürün',lbl_buy_price:'Alış fiyatı (birim başına)',h_purchases:'Alımlar',empty_sup:'Henüz tedarikçi yok',search_sup:'Tedarikçi ara',h_chart:'Son 14 günün cirosu'}
+};
+Object.keys(STR5).forEach(k=>Object.assign(STR[k]=STR[k]||{},STR5[k]));
+const STR6={
+  ru:{lbl_price2:'Оптовая цена (необязательно)',pr_retail:'Розница',pr_wh:'Опт',ph_cap:'Лимит облака: 150 фото. Это фото только на этом устройстве'},
+  uk:{lbl_price2:'Гуртова ціна (необов\'язково)',pr_retail:'Роздріб',pr_wh:'Гурт',ph_cap:'Ліміт хмари: 150 фото. Це фото лише на цьому пристрої'},
+  en:{lbl_price2:'Wholesale price (optional)',pr_retail:'Retail',pr_wh:'Wholesale',ph_cap:'Cloud limit: 150 photos. This photo stays on this device only'},
+  pl:{lbl_price2:'Cena hurtowa (opcjonalnie)',pr_retail:'Detal',pr_wh:'Hurt',ph_cap:'Limit chmury: 150 zdjęć. To zdjęcie zostaje tylko na tym urządzeniu'},
+  de:{lbl_price2:'Großhandelspreis (optional)',pr_retail:'Einzelhandel',pr_wh:'Großhandel',ph_cap:'Cloud-Limit: 150 Fotos. Dieses Foto bleibt nur auf diesem Gerät'},
+  fr:{lbl_price2:'Prix de gros (facultatif)',pr_retail:'Détail',pr_wh:'Gros',ph_cap:'Limite du cloud : 150 photos. Cette photo reste sur cet appareil'},
+  es:{lbl_price2:'Precio mayorista (opcional)',pr_retail:'Minorista',pr_wh:'Mayorista',ph_cap:'Límite de la nube: 150 fotos. Esta foto queda solo en este dispositivo'},
+  it:{lbl_price2:'Prezzo all’ingrosso (facoltativo)',pr_retail:'Dettaglio',pr_wh:'Ingrosso',ph_cap:'Limite cloud: 150 foto. Questa foto resta solo su questo dispositivo'},
+  zh:{lbl_price2:'批发价（可选）',pr_retail:'零售',pr_wh:'批发',ph_cap:'云端上限：150 张照片。此照片仅保存在本设备'},
+  tr:{lbl_price2:'Toptan fiyat (isteğe bağlı)',pr_retail:'Perakende',pr_wh:'Toptan',ph_cap:'Bulut sınırı: 150 fotoğraf. Bu fotoğraf yalnızca bu cihazda kalır'}
+};
+Object.keys(STR6).forEach(k=>Object.assign(STR[k]=STR[k]||{},STR6[k]));
+let lang=db.lang;
+function t(k){return(STR[lang]&&STR[lang][k])||STR.ru[k]||k}
+let tab='sale',q='',cart={},repPeriod='all',catF='',repView='main',prodView='list',cliView='cli';
+const TABS=['sale','prod','arch','cli','rep','set'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Math.round(n*100)/100).toLocaleString('ru-RU')+' ₴';
+const curMoney=(n,c)=>(Math.round(n*100)/100).toLocaleString('ru-RU')+' '+(CUR[c]?CUR[c].s:(c||'₴'));
+const rate=c=>(db.rates&&db.rates[c])||1;
+const priceUAH=p=>p.price*rate(p.cur||'UAH');
+const wholesale=()=>db.priceMode==='wholesale';
+const unitPrice=p=>wholesale()&&p.price2>0?p.price2:p.price;
+const unitPriceUAH=p=>unitPrice(p)*rate(p.cur||'UAH');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=ts=>new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){toast('Не удалось сохранить: память браузера недоступна')}cloudSave()}
+/* ---------- Синхронизация прогресса через облако Телеграма ---------- */
+/* Telegram.WebApp.CloudStorage — встроенное хранилище мини-приложения, которое
+   Телеграм сам привязывает к текущему пользователю. Ничего создавать и
+   настраивать не нужно — работает сразу, если открыто внутри бота. */
+const TG=window.Telegram&&window.Telegram.WebApp;
+const CS=TG&&TG.CloudStorage;
+const CS_CHUNK=3500; // с запасом под лимит Телеграма в 4096 символов на значение
+function csSet(key,value){return new Promise(res=>{try{CS.setItem(key,value,(err)=>res(!err))}catch(e){res(false)}})}
+function csGet(key){return new Promise(res=>{try{CS.getItem(key,(err,val)=>res(err?null:val))}catch(e){res(null)}})}
+function csKeys(){return new Promise(res=>{try{CS.getKeys((err,keys)=>res(err?[]:keys))}catch(e){res([])}})}
+function csRemove(keys){return new Promise(res=>{try{CS.removeItems(keys,(err)=>res(!err))}catch(e){res(false)}})}
+async function cloudLoad(){
+  if(!CS)return; // открыто не через бота — работаем только локально
+  try{
+    const ctrl=new Promise(r=>setTimeout(r,4000)); // не ждём облако дольше 4 секунд
+    const n=parseInt((await Promise.race([csGet('db_n'),ctrl]))||'0');
+    if(!n)return;
+    let json='';
+    for(let i=0;i<n;i++){const part=await Promise.race([csGet('db_'+i),ctrl]);if(part==null)return;json+=part}
+    const d=JSON.parse(json);
+    if(d){db=d;migrate();applyTheme()}
+  }catch(e){}
+}
+async function cloudSave(){
+  if(!CS)return;
+  try{
+    const json=JSON.stringify(db);
+    const chunks=[];
+    for(let i=0;i<json.length;i+=CS_CHUNK)chunks.push(json.slice(i,i+CS_CHUNK));
+    for(let i=0;i<chunks.length;i++)await csSet('db_'+i,chunks[i]);
+    await csSet('db_n',String(chunks.length));
+    const keys=await csKeys();
+    const stale=keys.filter(k=>/^db_\d+$/.test(k)&&parseInt(k.slice(3))>=chunks.length);
+    if(stale.length)await csRemove(stale);
+  }catch(e){}
+}
+function toast(m){const t=$('#t');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
+function dlg(title,body,ok,onOk,onDel,extra){
+  const d=$('#d');
+  d.innerHTML=`<form><h3 style="margin-top:0">${title}</h3>${body}<div class="row"><button type="button" class="b sec" data-c>${t('btn_cancel')}</button>${onDel?`<button type="button" class="b del" data-x>${t('btn_delete')}</button>`:''}${extra?`<button type="button" class="b sec" data-e>${extra.label}</button>`:''}<button type="button" class="b" data-s>${ok}</button></div></form>`;
+  const f=d.querySelector('form');
+  const doSave=()=>{if(onOk(new FormData(f))!==false)d.close()};
+  f.onsubmit=e=>{e.preventDefault();doSave()};
+  f.querySelector('[data-s]').onclick=doSave;
+  f.querySelector('[data-c]').onclick=()=>d.close();
+  if(onDel)f.querySelector('[data-x]').onclick=()=>{if(confirm(t('btn_delete')+'?')){onDel();d.close()}};
+  if(extra)f.querySelector('[data-e]').onclick=()=>extra.run(new FormData(f),f);
+  d.showModal();
+  const first=f.querySelector('input,select');
+  if(first)setTimeout(()=>{first.focus();if(first.select)first.select()},50);
+}
+/* ---------- Касса ---------- */
+const items=()=>Object.entries(cart).map(([id,n])=>({p:db.products.find(x=>x.id===id),n})).filter(x=>x.p&&x.n>0);
+const total=()=>items().reduce((a,x)=>a+unitPriceUAH(x.p)*x.n,0);
+const match=p=>{const s=q.trim().toLowerCase();return p.name.toLowerCase().includes(s)||(p.sku||'').toLowerCase().includes(s)};
+const matchP=p=>match(p)&&(!catF||(catF==='__low'?p.qty<=p.min:catF==='__none'?!p.cat:p.cat===catF));
+let photos=(()=>{try{return JSON.parse(localStorage.getItem('1t-photos'))||{}}catch(e){return{}}})();
+function savePhotos(){try{localStorage.setItem('1t-photos',JSON.stringify(photos))}catch(e){toast('✗')}}
+const phImg=src=>`<img src="${src}" alt="" style="float:left;width:38px;height:38px;object-fit:cover;border:1px solid var(--line);border-radius:2px;margin-right:8px">`;
+const ph=id=>photos[id]?phImg(photos[id]):'';
+function applyPhoto(id,v){if(v===undefined)return;if(v===null)delete photos[id];else photos[id]=v;savePhotos();photoPush(id)}
+async function fit(src){
+  const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+  for(const S of [96,80,64,48])for(const Q of [.7,.55,.4]){
+    const k=Math.min(1,S/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',Q);
+    if(d.length<=3800)return d;
+  }
+  return null;
+}
+function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>fit(r.result).then(d=>d?res(d):rej(new Error('big')),rej);r.onerror=rej;r.readAsDataURL(file)})}
+const PH_CAP=150;
+let phKeys=null;
+async function photoPush(id){
+  if(!CS)return;
+  try{
+    const v=photos[id];
+    if(v){
+      if(phKeys&&!phKeys.has(id)&&phKeys.size>=PH_CAP){toast(t('ph_cap'));return}
+      if(await csSet('ph_'+id,v)&&phKeys)phKeys.add(id);
+    }else if(await csRemove(['ph_'+id])&&phKeys)phKeys.delete(id);
+  }catch(e){}
+}
+async function cloudPhotos(){
+  if(!CS)return;
+  try{
+    const ids=(await csKeys()).filter(k=>k.startsWith('ph_')).map(k=>k.slice(3));
+    phKeys=new Set(ids);
+    const has=id=>db.products.some(p=>p.id===id);
+    let changed=false;
+    for(const id of ids){
+      if(!has(id)||photos[id])continue;
+      const v=await csGet('ph_'+id);
+      if(v){photos[id]=v;changed=true}
+    }
+    if(changed){savePhotos();go()}
+    let synced=false;try{synced=localStorage.getItem('1t-ph-synced')==='1'}catch(e){}
+    if(!synced){
+      for(const id of Object.keys(photos)){
+        if(phKeys.has(id)||!has(id))continue;
+        if(phKeys.size>=PH_CAP)break;
+        let v=photos[id];
+        if(v.length>3800){v=await fit(v).catch(()=>null);if(!v)continue;photos[id]=v;savePhotos()}
+        if(await csSet('ph_'+id,v))phKeys.add(id);
+      }
+      try{localStorage.setItem('1t-ph-synced','1')}catch(e){}
+    }
+    const gone=ids.filter(id=>!has(id));
+    if(gone.length){await csRemove(gone.map(id=>'ph_'+id));gone.forEach(id=>phKeys.delete(id))}
+  }catch(e){}
+}
+const backupDue=()=>db.sales.length>0&&Date.now()-(db.lastBackup||0)>7*864e5&&Date.now()>(db.backupSnooze||0);
+function catBar(){
+  const cs=[...new Set(db.products.map(p=>p.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const hasNone=cs.length>0&&db.products.some(p=>!p.cat);
+  const low=db.products.some(p=>p.qty<=p.min);
+  if(catF==='__low'&&!low)catF='';
+  if(catF==='__none'&&!hasNone)catF='';
+  if(catF&&catF!=='__low'&&catF!=='__none'&&!cs.includes(catF))catF='';
+  if(!cs.length&&!low){catF='';return''}
+  const chip=(v,n)=>`<button type="button" class="chip${catF===v?' on':''}" data-catf="${esc(v)}">${esc(n)}</button>`;
+  return`<div class="chips">${chip('',t('cat_all'))}${cs.map(c=>chip(c,c)).join('')}${hasNone?chip('__none',t('cat_none')):''}${low?chip('__low',t('cat_low')):''}</div>`;
+}
+function refreshList(){const c=$('#cats');if(c)c.innerHTML=catBar();const l=$('#list');if(l)l.innerHTML=(tab==='sale'?saleList:prodList)()}
+function saleList(){
+  if(!db.products.length)return`<div class="card mut">${t('empty_sale')}</div>`;
+  const l=db.products.filter(matchP).slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  if(!l.length)return`<div class="card mut">${t('empty_search')}</div>`;
+  return l.map(p=>`<div class="card it"${p.qty<=0?' style="opacity:.5"':''}><div style="display:flow-root">${ph(p.id)}<b>${p.pin?'★ ':''}${esc(p.name)}</b><small>${curMoney(unitPrice(p),p.cur)}${p.cur&&p.cur!=='UAH'?' ≈ '+money(unitPriceUAH(p)):''} · <span class="${p.qty<=p.min?'low':''}">${p.qty} ${unitN(p.unit)}</span></small></div><div class="st"><button data-dec="${p.id}">−</button><button data-qty="${p.id}" class="sec" style="min-width:30px;padding:4px 6px;border-radius:2px;font-weight:700">${cart[p.id]||0}</button><button data-inc="${p.id}">+</button></div></div>`).join('');
+}
+function qtyForm(id){
+  const p=db.products.find(x=>x.id===id);if(!p)return;
+  dlg(esc(p.name),`<p class="mut" style="margin:0 0 8px">${t('lbl_qty')}: ${p.qty} ${unitN(p.unit)}</p><label>${t('lbl_qty')}<input class="in" name="n" type="number" step="1" min="0" max="${p.qty}" inputmode="numeric" required value="${cart[id]||0}"></label>`,t('btn_confirm'),fd=>{
+    let n=Math.floor(+fd.get('n'))||0;
+    if(n<0)n=0;
+    if(n>p.qty){n=p.qty}
+    if(n>0)cart[id]=n;else delete cart[id];
+    $('#list').innerHTML=saleList();cartBar();
+  });
+}
+const pmodeBar=()=>(db.products.some(p=>p.price2>0)||wholesale())?`<div class="chips"><button type="button" class="chip${!wholesale()?' on':''}" data-pmode="retail">${t('pr_retail')}</button><button type="button" class="chip${wholesale()?' on':''}" data-pmode="wholesale">${t('pr_wh')}</button></div>`:'';
+function vSale(){return`<div class="toolbar"><input class="in" id="q" placeholder="${t('search_product')}" value="${esc(q)}"></div>${pmodeBar()}<div id="cats">${catBar()}</div><div id="list">${saleList()}</div>`}
+function cartBar(){
+  const n=items(),el=$('#cart');
+  if(tab!=='sale'||!n.length){el.classList.remove('show');return}
+  el.innerHTML=`<div><b>${money(total())}</b><small class="mut">${n.length}</small></div><div class="row" style="margin:0;gap:6px"><button class="b sec" style="width:auto;padding:10px 12px" data-clr>${t('btn_clear')}</button><button class="b" style="width:auto" data-co>${t('btn_checkout')}</button></div>`;
+  requestAnimationFrame(()=>el.classList.add('show'));
+}
+const discOf=(v,type,sub)=>{v=Math.max(0,+v||0);const d=type==='pct'?sub*Math.min(v,100)/100:Math.min(v,sub);return Math.round(d*100)/100};
+function checkout(){
+  const it=items(),sub=total();
+  const sellers=[...new Set(db.sales.map(x=>x.seller).filter(Boolean))];
+  dlg(t('title_confirm_sale'),`${it.map(x=>`<div class="it"><span>${esc(x.p.name)} × ${x.n}</span><b>${money(unitPriceUAH(x.p)*x.n)}</b></div>`).join('')}<div class="it" style="margin-top:6px"><span class="mut">${t('lbl_subtotal')}</span><b>${money(sub)}</b></div><label>${t('lbl_client')}<select class="in" name="cl"><option value="">${t('opt_no_client')}</option>${db.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label><label>${t('lbl_payment')}<select class="in" name="pay"><option value="paid">${t('opt_paid')}</option><option value="credit">${t('opt_credit')}</option></select></label><label>${t('pm_lbl')}<select class="in" name="pm"><option value="cash">${t('pm_cash')}</option><option value="card">${t('pm_card')}</option></select></label><div class="row" style="margin:0"><label style="flex:2">${t('lbl_discount')}<input class="in" name="disc" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0"></label><label style="flex:1">&nbsp;<select class="in" name="dt"><option value="pct">%</option><option value="amt">₴</option></select></label></div><label>${t('lbl_seller')}<input class="in" name="seller" maxlength="40" list="sl" autocomplete="off" value="${esc(db.lastSeller||'')}"></label><datalist id="sl">${sellers.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><p style="margin:6px 0 0"><span class="mut">${t('lbl_total_pay')}: </span><b id="ck-tot">${money(sub)}</b></p>`,t('btn_confirm'),fd=>{
+    const bad=it.find(x=>x.n>x.p.qty);
+    if(bad){toast(t('h_low_stock')+': '+bad.p.name);return false}
+    const cl=fd.get('cl'),credit=fd.get('pay')==='credit';
+    if(credit&&!cl){toast(t('lbl_client')+'?');return false}
+    const disc=discOf(fd.get('disc'),fd.get('dt'),sub),sum=Math.round((sub-disc)*100)/100;
+    const seller=(fd.get('seller')||'').trim();
+    it.forEach(x=>x.p.qty-=x.n);
+    const client=cl?db.clients.find(c=>c.id===cl):null;
+    if(credit&&client)client.debt=(client.debt||0)+sum;
+    db.sales.push({id:uid(),ts:Date.now(),cl,paid:!credit,refunded:false,items:it.map(x=>({pid:x.p.id,n:x.p.name,pr:unitPriceUAH(x.p),c:(x.p.cost||0)*rate(x.p.cur||'UAH'),q:x.n})),sub,disc,seller,pm:credit?'':(fd.get('pm')||'cash'),ws:wholesale()?1:0,total:sum});
+    db.lastSeller=seller;
+    const lowNow=it.filter(x=>x.p.qty<=x.p.min).map(x=>x.p.name);
+    cart={};save();go();hap();
+    toast(t('btn_confirm')+' ✓'+(lowNow.length?' · '+t('h_low_stock')+': '+lowNow.join(', '):''));
+  });
+  const f=$('#d form');
+  const upd=()=>{const d=discOf(f.elements.disc.value,f.elements.dt.value,sub);$('#ck-tot').textContent=money(sub-d)};
+  f.addEventListener('input',upd);f.addEventListener('change',upd);
+  let auto=false;
+  f.elements.cl.addEventListener('change',()=>{
+    const c=db.clients.find(x=>x.id===f.elements.cl.value);
+    if(c&&c.disc>0){f.elements.dt.value='pct';f.elements.disc.value=c.disc;auto=true}
+    else if(auto){f.elements.disc.value='';auto=false}
+    upd();
+  });
+}
+/* ---------- Товары ---------- */
+function prodList(){
+  const l=db.products.filter(matchP);
+  if(!l.length)return`<div class="card mut">${(q||catF)?t('empty_search'):t('empty_products')}</div>`;
+  return l.map(p=>`<div class="card it" data-ep="${p.id}"><div style="display:flow-root">${ph(p.id)}<b>${p.pin?'★ ':''}${esc(p.name)}</b>${p.sku?`<small class="mut">${t('lbl_sku')}: ${esc(p.sku)}</small>`:''}${p.cat?`<small class="mut">${esc(p.cat)}</small>`:''}<small>${curMoney(p.price,p.cur)}${p.cur&&p.cur!=='UAH'?' · ≈'+money(priceUAH(p)):''}${p.price2>0?' · '+t('pr_wh')+' '+curMoney(p.price2,p.cur):''}</small>${p.note?`<small class="mut">${esc(p.note)}</small>`:''}</div><div class="it" style="gap:8px"><button data-pin="${p.id}" class="sec" style="padding:5px 8px;font-size:14px">${p.pin?'★':'☆'}</button><span class="${p.qty<=p.min?'low':''}">${p.qty} ${unitN(p.unit)}</span><button data-stock="${p.id}" class="sec" style="font-size:12px">${t('btn_stock')}</button></div></div>`).join('');
+}
+function vProd(){if(prodView==='inv')return vInv();return`<div class="toolbar row"><button class="b" style="width:auto" data-add="p">${t('btn_new_product')}</button><button class="b sec" style="width:auto" data-invopen>${t('btn_inv')}</button></div><div class="toolbar"><input class="in" id="q" placeholder="${t('search_product')}" value="${esc(q)}"></div><div id="cats">${catBar()}</div><div id="list">${prodList()}</div>`}
+function prodForm(id){
+  let tmpPhoto;
+  const ex=db.products.find(x=>x.id===id);
+  const p0=ex||{name:'',price:'',cur:'UAH',qty:'',min:'',note:'',unit:'pcs',cost:'',cat:'',sku:''};
+  const body=`<label>${t('lbl_product_name')}<input class="in" name="name" required value="${esc(p0.name)}"></label><label>${t('lbl_sku')}<input class="in" name="sku" type="tel" inputmode="numeric" pattern="[0-9]*" value="${esc(p0.sku||'')}"></label><div class="row" style="margin:0"><label style="flex:2">${t('lbl_price')}<input class="in" name="price" type="number" step="0.01" min="0" inputmode="decimal" required value="${p0.price}"></label><label style="flex:1">${t('lbl_currency')}<select class="in" name="cur">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${(p0.cur||'UAH')===k?'selected':''}>${v.s} ${k}</option>`).join('')}</select></label></div><label>${t('lbl_price2')}<input class="in" name="price2" type="number" step="0.01" min="0" inputmode="decimal" value="${p0.price2||''}"></label><div class="row" style="margin:0"><label style="flex:2">${t('lbl_qty')}<input class="in" name="qty" type="number" step="1" min="0" inputmode="numeric" required value="${p0.qty}"></label><label style="flex:1">${t('lbl_unit')}<select class="in" name="unit">${UNIT_ORDER.map(u=>`<option value="${u}" ${(p0.unit||'pcs')===u?'selected':''}>${unitN(u)}</option>`).join('')}</select></label></div><label>${t('lbl_min')}<input class="in" name="min" type="number" step="1" min="0" inputmode="numeric" value="${p0.min}"></label><label>${t('lbl_cost')}<input class="in" name="cost" type="number" step="0.01" min="0" inputmode="decimal" value="${p0.cost}"></label><label>${t('lbl_cat')}<input class="in" name="cat" value="${esc(p0.cat||'')}"></label><label>${t('lbl_note')}<input class="in" name="note" value="${esc(p0.note||'')}"></label><label>${t('lbl_photo')}</label><div class="row" style="margin:4px 0 10px;align-items:center"><span id="ph-box" style="display:flow-root">${ex?ph(ex.id):''}</span><button type="button" class="b sec" data-phpick style="flex:0 0 auto;width:auto">${t('btn_photo')}</button><button type="button" class="b sec" data-phrm style="flex:0 0 auto;width:auto">${t('btn_photo_rm')}</button><input type="file" accept="image/*" name="photofile" hidden></div>`;
+  const read=fd=>({name:fd.get('name').trim(),sku:fd.get('sku').trim().replace(/\D/g,''),price:+fd.get('price'),price2:+fd.get('price2')||0,cur:fd.get('cur')||'UAH',qty:+fd.get('qty'),unit:fd.get('unit')||'pcs',min:+fd.get('min')||0,cost:+fd.get('cost')||0,cat:fd.get('cat').trim(),note:fd.get('note').trim()});
+  const dup=name=>db.products.some(x=>x!==ex&&x.name.toLowerCase()===name.toLowerCase());
+  dlg(ex?t('title_edit_product'):t('title_new_product'),body,t('btn_save'),fd=>{
+    const o=read(fd);
+    if(!o.name){toast(t('lbl_product_name')+'?');return false}
+    const isDup=dup(o.name);
+    const nid=ex?ex.id:uid();
+    if(ex)Object.assign(ex,o);else db.products.push({id:nid,...o});
+    applyPhoto(nid,tmpPhoto);
+    save();go();if(isDup)toast(t('confirm_dup'));
+  },ex?()=>{db.products=db.products.filter(x=>x.id!==id);delete cart[id];applyPhoto(id,null);save();go()}:null,
+  ex?null:{label:t('btn_save_more'),run:(fd,f)=>{
+    const o=read(fd);
+    if(!o.name){toast(t('lbl_product_name')+'?');return}
+    const isDup=dup(o.name);
+    const nid=uid();db.products.push({id:nid,...o});applyPhoto(nid,tmpPhoto);tmpPhoto=undefined;
+    save();go();hap();toast(isDup?t('confirm_dup'):o.name+' ✓');
+    f.reset();const bx=f.querySelector('#ph-box');if(bx)bx.innerHTML='';const nm=f.querySelector('[name=name]');if(nm)nm.focus();
+  }});
+  const pf=$('#d form');
+  if(pf){
+    const bx=pf.querySelector('#ph-box'),fi=pf.querySelector('[name=photofile]');
+    pf.querySelector('[data-phpick]').onclick=()=>fi.click();
+    pf.querySelector('[data-phrm]').onclick=()=>{tmpPhoto=null;bx.innerHTML=''};
+    fi.onchange=async()=>{const file=fi.files[0];if(!file)return;try{tmpPhoto=await shrink(file);bx.innerHTML=phImg(tmpPhoto)}catch(e){toast('✗')}};
+  }
+}
+function fmtDate(iso){if(!iso)return'';const[y,m,d]=iso.split('-');return`${d}.${m}.${y}`}
+function archList(){
+  const l=db.archive.filter(match);
+  if(!l.length)return`<div class="card mut">${q?t('empty_search'):t('empty_archive')}</div>`;
+  return l.map(a=>`<div class="card" data-ea="${a.id}"><div class="it"><b>${esc(a.name)}</b><span class="mut">${fmtDate(a.due)}</span></div><div class="it" style="margin-top:4px"><small class="mut">${a.qty?a.qty+' '+unitN(a.unit)+' · ':''}${esc(a.note||'')}</small><button data-mv="${a.id}" class="sec" style="padding:5px 8px;font-size:12px">${t('btn_move')}</button></div></div>`).join('');
+}
+function vArch(){return`<div class="toolbar row"><button class="b" style="width:auto" data-add="a">${t('btn_new_archive')}</button></div><div class="toolbar"><input class="in" id="q" placeholder="${t('search_product')}" value="${esc(q)}"></div><div id="list">${archList()}</div>`}
+function archForm(id){
+  const ex=db.archive.find(x=>x.id===id);
+  const a0=ex||{name:'',price:'',cur:'UAH',qty:'',min:'',note:'',due:'',unit:'pcs',cost:'',cat:''};
+  const body=`<label>${t('lbl_product_name')}<input class="in" name="name" required value="${esc(a0.name)}"></label><div class="row" style="margin:0"><label style="flex:2">${t('lbl_price')}<input class="in" name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${a0.price}"></label><label style="flex:1">${t('lbl_currency')}<select class="in" name="cur">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${(a0.cur||'UAH')===k?'selected':''}>${v.s} ${k}</option>`).join('')}</select></label></div><div class="row" style="margin:0"><label style="flex:2">${t('lbl_qty')}<input class="in" name="qty" type="number" step="1" min="0" inputmode="numeric" value="${a0.qty}"></label><label style="flex:1">${t('lbl_unit')}<select class="in" name="unit">${UNIT_ORDER.map(u=>`<option value="${u}" ${(a0.unit||'pcs')===u?'selected':''}>${unitN(u)}</option>`).join('')}</select></label></div><label>${t('lbl_min')}<input class="in" name="min" type="number" step="1" min="0" inputmode="numeric" value="${a0.min}"></label><label>${t('lbl_cost')}<input class="in" name="cost" type="number" step="0.01" min="0" inputmode="decimal" value="${a0.cost}"></label><label>${t('lbl_cat')}<input class="in" name="cat" value="${esc(a0.cat||'')}"></label><label>${t('lbl_note')}<input class="in" name="note" value="${esc(a0.note||'')}"></label><label>${t('lbl_due')}<input class="in" name="due" type="date" value="${esc(a0.due||'')}"></label>`;
+  const read=fd=>({name:fd.get('name').trim(),price:+fd.get('price')||0,cur:fd.get('cur')||'UAH',qty:+fd.get('qty')||0,unit:fd.get('unit')||'pcs',min:+fd.get('min')||0,cost:+fd.get('cost')||0,cat:fd.get('cat').trim(),note:fd.get('note').trim(),due:fd.get('due')||''});
+  dlg(ex?t('title_edit_archive'):t('title_new_archive'),body,t('btn_save'),fd=>{
+    const o=read(fd);
+    if(!o.name){toast(t('lbl_product_name')+'?');return false}
+    if(ex)Object.assign(ex,o);else db.archive.push({id:uid(),...o});
+    save();go();
+  },ex?()=>{db.archive=db.archive.filter(x=>x.id!==id);save();go()}:null,
+  ex?null:{label:t('btn_save_more'),run:(fd,f)=>{
+    const o=read(fd);
+    if(!o.name){toast(t('lbl_product_name')+'?');return}
+    db.archive.push({id:uid(),...o});
+    save();go();hap();toast(o.name+' ✓');
+    f.reset();const nm=f.querySelector('[name=name]');if(nm)nm.focus();
+  }});
+}
+function moveToProduct(id){
+  const a=db.archive.find(x=>x.id===id);if(!a)return;
+  db.products.push({id:uid(),name:a.name,price:a.price||0,cur:a.cur||'UAH',qty:a.qty||0,unit:a.unit||'pcs',min:a.min||0,cost:a.cost||0,cat:a.cat||'',note:a.note||''});
+  db.archive=db.archive.filter(x=>x.id!==id);
+  save();go();hap();toast(a.name+' ✓');
+}
+function stockForm(id){
+  const p=db.products.find(x=>x.id===id);if(!p)return;
+  dlg(esc(p.name),`<p class="mut" style="margin:0 0 8px">${t('lbl_qty')}: ${p.qty} ${unitN(p.unit)}</p><label>+/−<input class="in" name="d" type="number" step="1" inputmode="numeric" required placeholder="10 / -2"></label>`,t('btn_confirm'),fd=>{
+    const d=Math.trunc(+fd.get('d'));
+    if(!d){return false}
+    if(p.qty+d<0){toast(t('h_low_stock')+': '+p.qty);return false}
+    p.qty+=d;save();go();hap();toast(p.name+' → '+p.qty);
+  });
+}
+/* ---------- Клиенты ---------- */
+const spent=id=>db.sales.filter(s=>s.cl===id).reduce((a,s)=>a+s.total,0);
+function cliList(){
+  const l=db.clients.filter(match);
+  if(!l.length)return`<div class="card mut">${q?t('empty_search'):t('empty_clients')}</div>`;
+  return l.map(c=>`<div class="card it" data-ec="${c.id}"><div><b>${esc(c.name)}</b><small>${esc(c.phone||'')}</small>${c.disc?`<small>−${c.disc}%</small>`:''}${c.debt?`<small class="low">${t('lbl_debt')}: ${money(c.debt)}</small>`:''}</div><div class="it" style="gap:8px"><span>${money(spent(c.id))}</span>${c.debt?`<button data-pay="${c.id}" class="sec" style="padding:5px 8px;font-size:12px">${t('btn_pay_debt')}</button>`:''}</div></div>`).join('');
+}
+const cviewBar=()=>`<div class="chips"><button type="button" class="chip${cliView==='cli'?' on':''}" data-cview="cli">${t('nav_cli')}</button><button type="button" class="chip${cliView==='sup'?' on':''}" data-cview="sup">${t('h_sup')}</button></div>`;
+function supList(){
+  const k=q.trim().toLowerCase();
+  const l=db.suppliers.filter(x=>!k||x.name.toLowerCase().includes(k)||(x.phone||'').includes(k));
+  if(!l.length)return`<div class="card mut">${k?t('empty_search'):t('empty_sup')}</div>`;
+  return l.map(x=>`<div class="card it" data-es="${x.id}"><div><b>${esc(x.name)}</b><small>${esc(x.phone||'')}</small>${x.note?`<small>${esc(x.note)}</small>`:''}</div><div class="it"><span>${money(db.purchases.filter(p=>p.sup===x.id).reduce((a,p)=>a+p.total,0))}</span></div></div>`).join('');
+}
+function purchList(){
+  const l=db.purchases.slice().reverse().slice(0,15);
+  if(!l.length)return'';
+  return`<h3>${t('h_purchases')}</h3>`+l.map(p=>{const sp=db.suppliers.find(x=>x.id===p.sup);return`<div class="card it"><div><b>${esc(p.pn)} × ${p.n}</b><small>${fmt(p.ts)}${sp?' · '+esc(sp.name):''}</small></div><b>${money(p.total)}</b></div>`}).join('');
+}
+function vSup(){return`${cviewBar()}<div class="toolbar row"><button class="b" style="width:auto" data-add="s">${t('btn_new_sup')}</button><button class="b sec" style="width:auto" data-purchase>${t('btn_purchase')}</button></div><div class="toolbar"><input class="in" id="q" placeholder="${t('search_sup')}" value="${esc(q)}"></div><div id="list">${supList()}</div>${purchList()}`}
+function supForm(id){
+  const ex=db.suppliers.find(x=>x.id===id),c=ex||{name:'',phone:'',note:''};
+  dlg(t('lbl_supplier'),`<label>${t('lbl_supplier')}<input class="in" name="name" required maxlength="60" value="${esc(c.name)}"></label><label>${t('lbl_phone')}<input class="in" name="phone" type="tel" maxlength="24" value="${esc(c.phone||'')}"></label><label>${t('lbl_note')}<input class="in" name="note" maxlength="120" value="${esc(c.note||'')}"></label>`,t('btn_save'),fd=>{
+    const o={name:fd.get('name').trim(),phone:fd.get('phone').trim(),note:fd.get('note').trim()};
+    if(!o.name)return false;
+    if(ex)Object.assign(ex,o);else db.suppliers.push({id:uid(),...o});
+    save();go();
+  },ex?()=>{db.suppliers=db.suppliers.filter(x=>x.id!==id);save();go()}:null);
+}
+function purchaseForm(){
+  if(!db.products.length){toast(t('empty_products'));return}
+  const ps=db.products.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  dlg(t('h_purchases'),`<label>${t('lbl_supplier')}<select class="in" name="sup"><option value="">—</option>${db.suppliers.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label><label>${t('lbl_product')}<select class="in" name="pid">${ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>${t('lbl_qty')}<input class="in" name="n" type="number" step="1" min="1" inputmode="numeric" required></label><label>${t('lbl_buy_price')} <span id="bp-cur" class="mut">${ps[0].cur||'UAH'}</span><input class="in" name="price" type="number" step="0.01" min="0" inputmode="decimal" value="${ps[0].cost||''}"></label>`,t('btn_confirm'),fd=>{
+    const p=db.products.find(x=>x.id===fd.get('pid'));
+    const n=Math.floor(+fd.get('n'));
+    if(!p||!(n>0))return false;
+    const price=Math.max(0,+fd.get('price')||0);
+    p.qty+=n;
+    if(price>0)p.cost=price;
+    db.purchases.push({id:uid(),ts:Date.now(),sup:fd.get('sup'),pid:p.id,pn:p.name,n,price,cur:p.cur||'UAH',total:Math.round(price*n*rate(p.cur||'UAH')*100)/100});
+    save();go();hap();toast(p.name+' → '+p.qty);
+  });
+  const f=$('#d form');
+  f.elements.pid.addEventListener('change',()=>{const p=db.products.find(x=>x.id===f.elements.pid.value);f.elements.price.value=(p&&p.cost)||'';const c=$('#bp-cur');if(c)c.textContent=(p&&p.cur)||'UAH'});
+}
+function vCli(){if(cliView==='sup')return vSup();return`${cviewBar()}<div class="toolbar row"><button class="b" style="width:auto" data-add="c">${t('btn_new_client')}</button></div><div class="toolbar"><input class="in" id="q" placeholder="${t('search_client')}" value="${esc(q)}"></div><div id="list">${cliList()}</div>`}
+const CODES=[['+380','Украина'],['+48','Польша'],['+49','Германия'],['+420','Чехия'],['+421','Словакия'],['+1','США/Канада'],['+44','Великобритания'],['+39','Италия'],['+34','Испания'],['+33','Франция'],['+31','Нидерланды'],['+32','Бельгия'],['+43','Австрия'],['+41','Швейцария'],['+351','Португалия'],['+353','Ирландия'],['+46','Швеция'],['+47','Норвегия'],['+45','Дания'],['+358','Финляндия'],['+30','Греция'],['+40','Румыния'],['+359','Болгария'],['+36','Венгрия'],['+385','Хорватия'],['+386','Словения'],['+381','Сербия'],['+370','Литва'],['+371','Латвия'],['+372','Эстония'],['+373','Молдова'],['+375','Беларусь'],['+995','Грузия'],['+374','Армения'],['+994','Азербайджан'],['+90','Турция'],['+972','Израиль'],['+971','ОАЭ'],['+966','Саудовская Аравия'],['+86','Китай'],['+81','Япония'],['+82','Южная Корея'],['+91','Индия'],['+61','Австралия'],['+55','Бразилия'],['+52','Мексика'],['+27','ЮАР']];
+function splitPhone(full){
+  full=(full||'').trim();
+  for(const[c]of CODES)if(full.startsWith(c))return{code:c,num:full.slice(c.length).replace(/\D/g,'')};
+  return{code:'+380',num:full.replace(/\D/g,'')};
+}
+function payDebt(id){
+  const c=db.clients.find(x=>x.id===id);if(!c)return;
+  dlg(esc(c.name),`<p class="mut" style="margin:0 0 8px">${t('lbl_debt')}: ${money(c.debt)}</p><label>${t('btn_pay_debt')}<input class="in" name="n" type="number" step="0.01" min="0" max="${c.debt}" inputmode="decimal" required value="${c.debt}"></label>`,t('btn_confirm'),fd=>{
+    const n=+fd.get('n');
+    if(!n||n<0){return false}
+    c.debt=Math.max(0,c.debt-n);
+    save();go();hap();toast(c.name+' ✓');
+  });
+}
+function cliForm(id){
+  const ex=db.clients.find(x=>x.id===id),c=ex||{name:'',phone:''};
+  const ph=splitPhone(c.phone);
+  dlg(ex?t('title_edit_client'):t('title_new_client'),`<label>${t('lbl_client_name')}<input class="in" name="name" required value="${esc(c.name)}"></label><label>${t('lbl_phone')}</label><div class="row" style="margin:4px 0 10px"><select class="in" name="code" style="flex:0 0 128px;margin:0">${CODES.map(([c2,n])=>`<option value="${c2}" ${ph.code===c2?'selected':''}>${c2} ${n}</option>`).join('')}</select><input class="in" name="phone" type="tel" inputmode="numeric" style="margin:0" value="${esc(ph.num)}"></div><label>${t('lbl_cdisc')}<input class="in" name="cdisc" type="number" step="0.1" min="0" max="100" inputmode="decimal" value="${c.disc||''}"></label>`,t('btn_save'),fd=>{
+    const digits=fd.get('phone').trim().replace(/\D/g,'');
+    const o={name:fd.get('name').trim(),phone:digits?fd.get('code')+digits:'',disc:Math.min(100,Math.max(0,+fd.get('cdisc')||0))};
+    if(ex)Object.assign(ex,o);else db.clients.push({id:uid(),debt:0,...o});
+    save();go();
+  },ex?()=>{db.clients=db.clients.filter(x=>x.id!==id);save();go()}:null);
+}
+/* ---------- Отчёты ---------- */
+function sum(from){const s=db.sales.filter(x=>x.ts>=from&&!x.refunded);return{n:s.length,t:s.reduce((a,x)=>a+x.total,0),p:s.reduce((a,x)=>a+x.items.reduce((a2,i)=>a2+(i.pr-(i.c||0))*i.q,0)-(x.disc||0),0)}}
+function chartHtml(){
+  const days=[],d0=new Date();d0.setHours(0,0,0,0);
+  for(let i=13;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);days.push({d,from:d.getTime(),v:0})}
+  db.sales.forEach(x=>{if(x.refunded)return;for(let k=days.length-1;k>=0;k--){if(x.ts>=days[k].from){days[k].v+=x.total;break}}});
+  const max=Math.max(1,...days.map(x=>x.v)),W=336,H=130,bw=18,gap=6,top=16,base=H-22;
+  const kf=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(v>=1e4?0:1)+'k':String(Math.round(v));
+  const bars=days.map((x,i)=>{
+    const h=Math.round((base-top)*x.v/max),xx=i*(bw+gap)+3;
+    return`<rect x="${xx}" y="${base-h}" width="${bw}" height="${x.v?Math.max(h,1):0}" rx="2" fill="var(--acc)"/>`
+      +(x.v?`<text x="${xx+bw/2}" y="${base-h-3}" text-anchor="middle" font-size="7" fill="var(--mut)">${kf(x.v)}</text>`:'')
+      +`<text x="${xx+bw/2}" y="${H-8}" text-anchor="middle" font-size="8" fill="var(--mut)">${x.d.getDate()}</text>`;
+  }).join('');
+  const tot=days.reduce((a,x)=>a+x.v,0);
+  return`<h3>${t('h_chart')}</h3><div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--line)"/>${bars}</svg><small class="mut">${money(tot)}</small></div>`;
+}
+function vRep(){
+  if(repView==='hist')return vHist();
+  const d=new Date();d.setHours(0,0,0,0);
+  const ranges={today:d.getTime(),week:d.getTime()-6*864e5,all:0};
+  const A=sum(ranges.today),B=sum(ranges.week),C=sum(ranges.all);
+  const top={};db.sales.filter(s=>!s.refunded).forEach(s=>s.items.forEach(i=>top[i.n]=(top[i.n]||0)+i.q));
+  const tp=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const low=db.products.filter(p=>p.qty<=p.min);
+  const list=db.sales.filter(s=>s.ts>=ranges[repPeriod]).slice(-15).reverse();
+  const debtTotal=db.clients.reduce((a,c)=>a+(c.debt||0),0);
+  const sp={};db.sales.filter(x=>x.ts>=ranges[repPeriod]&&!x.refunded&&x.seller).forEach(x=>{const o=sp[x.seller]||(sp[x.seller]={n:0,t:0});o.n++;o.t+=x.total});
+  const perName={today:t('period_today'),week:t('period_week'),all:t('period_all')}[repPeriod];
+  const sellersHtml=Object.keys(sp).length?`<h3>${t('h_sellers')} — ${perName}</h3>${Object.entries(sp).sort((a,b)=>b[1].t-a[1].t).map(([n,o])=>`<div class="card it"><span>${esc(n)}<small>${o.n}</small></span><b>${money(o.t)}</b></div>`).join('')}`:'';
+  const box=(key,n,x)=>`<div class="card" data-rep="${key}" style="cursor:pointer${repPeriod===key?';background:var(--panel)':''}"><span class="mut">${n}</span><b>${money(x.t)}</b><span class="mut">${x.n}</span></div>`;
+  const cur={today:A,week:B,all:C}[repPeriod];
+  const expL=(db.expenses||[]).filter(x=>x.ts>=ranges[repPeriod]);
+  const expSum=expL.reduce((a,x)=>a+x.amount,0);
+  const ps={};db.sales.filter(x=>x.ts>=ranges[repPeriod]&&!x.refunded).forEach(x=>{const k=x.paid===false?'credit':(x.pm||'other');ps[k]=(ps[k]||0)+x.total});
+  const pk=k=>k==='cash'?t('pm_cash'):k==='card'?t('pm_card'):k==='credit'?t('opt_credit'):'—';
+  const payHtml=Object.keys(ps).length?`<h3>${t('h_pay')} — ${perName}</h3>${Object.entries(ps).map(([k,v])=>`<div class="card it"><span>${pk(k)}</span><b>${money(v)}</b></div>`).join('')}`:'';
+  const expHtml=`<h3>${t('h_exp')} — ${perName}</h3>${expL.slice().reverse().slice(0,10).map(x=>`<div class="card it" data-expdel="${x.id}"><span>${esc(x.note||'—')}<small>${fmt(x.ts)}</small></span><b>−${money(x.amount)}</b></div>`).join('')}<div class="card"><div class="row"><button class="b sec" style="width:100%" data-expadd>${t('btn_exp_add')}</button></div></div>`;
+  const backupBanner=backupDue()?`<div class="card it"><span class="mut" style="font-size:12px">${t('backup_due')}</span><span style="display:flex;gap:6px"><button class="b" style="width:auto;padding:6px 10px;font-size:12px" data-backup>${t('btn_backup_now')}</button><button class="b sec" style="width:auto;padding:6px 10px;font-size:12px" data-snooze>×</button></span></div>`:'';
+  return`${backupBanner}<div class="grid">${box('today',t('period_today'),A)}${box('week',t('period_week'),B)}${box('all',t('period_all'),C)}</div>
+  <div class="card it"><span class="mut">${t('h_profit')} (${{today:t('period_today'),week:t('period_week'),all:t('period_all')}[repPeriod]})</span><b>${money(cur.p)}</b></div>
+  <div class="card it"><span class="mut">${t('lbl_net')} (${perName})</span><b>${money(cur.p-expSum)}</b></div>
+  <div class="card"><div class="row"><button class="b sec" data-hist>${t('btn_hist')}</button><button class="b sec" data-day>${t('btn_day')}</button></div></div>
+  ${chartHtml()}${payHtml}${expHtml}
+  <h3>${t('h_low_stock')}</h3>${low.length?low.map(p=>`<div class="card it"><span>${esc(p.name)}</span><b class="low">${p.qty} ${unitN(p.unit)}</b></div>`).join(''):`<div class="card mut">${t('empty_search')}</div>`}
+  <h3>${t('h_top')}</h3>${tp.length?tp.map(([n,q])=>`<div class="card it"><span>${esc(n)}</span><b>${q}</b></div>`).join(''):`<div class="card mut">${t('empty_search')}</div>`}
+  ${sellersHtml}<h3>${t('h_sales')} — ${{today:t('period_today'),week:t('period_week'),all:t('period_all')}[repPeriod]}</h3>${list.length?list.map(s=>`<div class="card" data-sale="${s.id}"><div class="it"><div><b>${money(s.total)}</b>${s.refunded?` <span class="low">(${t('toast_refunded')})</span>`:s.paid===false?` <span class="mut">(${t('opt_credit')})</span>`:''}<small>${fmt(s.ts)}${s.cl?' · '+esc((db.clients.find(c=>c.id===s.cl)||{}).name||''):''}${s.seller?' · '+esc(s.seller):''}${s.pm?' · '+t('pm_'+s.pm):''}${s.ws?' · '+t('pr_wh'):''}${s.disc?' · −'+money(s.disc):''}</small></div><span class="mut">${s.items.reduce((a,i)=>a+i.q,0)}</span></div><div class="row" style="margin-top:6px">${!s.refunded?`<button class="b sec" style="width:auto;padding:6px 10px;font-size:12px" data-refund="${s.id}">${t('btn_refund')}</button>`:''}<button class="b sec" style="width:auto;padding:6px 10px;font-size:12px" data-share="${s.id}">${t('btn_share')}</button></div></div>`).join(''):`<div class="card mut">${t('empty_search')}</div>`}
+  ${debtTotal?`<h3>${t('lbl_debt')}</h3><div class="card it"><span class="mut">${t('lbl_debt')}</span><b class="low">${money(debtTotal)}</b></div>`:''}
+  <h3>${t('h_rates')}</h3><div class="card"><div class="row" style="flex-wrap:wrap">${['USD','EUR','CNY'].map(c=>`<span class="mut" style="flex:1 1 auto">${CUR[c].s} 1 ${c} = ${db.rates[c]} ₴</span>`).join('')}</div><div class="row"><button class="b sec" style="width:100%" data-rates>${t('btn_edit_rates')}</button></div></div>
+  <h3>${t('h_db')}</h3><div class="card"><div class="row"><button class="b" data-exp>${t('btn_export')}</button><button class="b sec" data-imp>${t('btn_import')}</button></div><div class="row"><button class="b sec" style="width:100%" data-explist>${t('btn_export_list')}</button></div></div>`;
+}
+const saleCard=s=>`<div class="card" data-sale="${s.id}"><div class="it"><div><b>${money(s.total)}</b>${s.refunded?` <span class="low">(${t('toast_refunded')})</span>`:s.paid===false?` <span class="mut">(${t('opt_credit')})</span>`:''}<small>${fmt(s.ts)}${s.cl?' · '+esc((db.clients.find(c=>c.id===s.cl)||{}).name||''):''}${s.seller?' · '+esc(s.seller):''}${s.pm?' · '+t('pm_'+s.pm):''}${s.ws?' · '+t('pr_wh'):''}${s.disc?' · −'+money(s.disc):''}</small></div><span class="mut">${s.items.reduce((a,i)=>a+i.q,0)}</span></div><div class="row" style="margin-top:6px">${!s.refunded?`<button class="b sec" style="width:auto;padding:6px 10px;font-size:12px" data-refund="${s.id}">${t('btn_refund')}</button>`:''}<button class="b sec" style="width:auto;padding:6px 10px;font-size:12px" data-share="${s.id}">${t('btn_share')}</button></div></div>`;
+function histList(){
+  const k=q.trim().toLowerCase();
+  const nm=x=>x.cl?((db.clients.find(c=>c.id===x.cl)||{}).name||''):'';
+  const l=db.sales.slice().reverse().filter(x=>!k||nm(x).toLowerCase().includes(k)||(x.seller||'').toLowerCase().includes(k)||x.items.some(i=>i.n.toLowerCase().includes(k)));
+  if(!l.length)return`<div class="card mut">${t('empty_search')}</div>`;
+  return l.slice(0,100).map(saleCard).join('');
+}
+function vHist(){return`<div class="toolbar row"><button class="b sec" style="width:auto" data-back>${t('btn_back')}</button><b style="align-self:center">${t('h_hist')}</b></div><div class="toolbar"><input class="in" id="q" placeholder="${t('search_hist')}" value="${esc(q)}"></div><div id="list">${histList()}</div>`}
+function vInv(){
+  return`<div class="toolbar row"><button class="b sec" style="width:auto" data-invback>${t('btn_back')}</button><button class="b" style="width:auto" data-invapply>${t('btn_apply')}</button></div><p class="mut" style="padding:8px 12px;margin:0">${t('inv_hint')}</p>${db.products.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="card it"><div style="display:flow-root">${ph(p.id)}<b>${esc(p.name)}</b><small>${t('lbl_qty')}: ${p.qty} ${unitN(p.unit)}</small></div><input class="in" data-invf="${p.id}" type="number" step="1" min="0" inputmode="numeric" placeholder="${t('lbl_counted')}" style="width:96px;margin:0"></div>`).join('')}`;
+}
+function applyInv(){
+  const ch=[];
+  document.querySelectorAll('[data-invf]').forEach(inp=>{
+    if(inp.value==='')return;
+    const n=Math.floor(+inp.value);if(!(n>=0))return;
+    const p=db.products.find(x=>x.id===inp.getAttribute('data-invf'));
+    if(p&&p.qty!==n)ch.push({p,n});
+  });
+  if(!ch.length){toast(t('inv_hint'));return}
+  if(!confirm(t('inv_confirm')+'\n'+ch.map(c=>c.p.name+': '+c.p.qty+' → '+c.n).join('\n')))return;
+  ch.forEach(c=>{c.p.qty=c.n});
+  prodView='list';save();go();hap();toast(ch.length+' ✓');
+}
+function expForm(){
+  dlg(t('h_exp'),`<label>${t('lbl_amount')}<input class="in" name="a" type="number" step="0.01" min="0.01" inputmode="decimal" required></label><label>${t('lbl_exp_note')}<input class="in" name="n" maxlength="60"></label>`,t('btn_save'),fd=>{
+    const a=Math.round((+fd.get('a'))*100)/100;if(!(a>0))return false;
+    db.expenses.push({id:uid(),ts:Date.now(),amount:a,note:(fd.get('n')||'').trim()});
+    save();go();hap();
+  });
+}
+function shareText(text,fname){
+  if(navigator.share){navigator.share({text}).catch(()=>{});return}
+  const b=new Blob([text],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=fname;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function dayReport(){
+  const d=new Date();d.setHours(0,0,0,0);const from=d.getTime();
+  const ss=db.sales.filter(x=>x.ts>=from&&!x.refunded);
+  const rev=ss.reduce((a,x)=>a+x.total,0),disc=ss.reduce((a,x)=>a+(x.disc||0),0);
+  const prof=sum(from).p;
+  const exp=(db.expenses||[]).filter(x=>x.ts>=from).reduce((a,x)=>a+x.amount,0);
+  const pay={};ss.forEach(x=>{const k=x.paid===false?'credit':(x.pm||'other');pay[k]=(pay[k]||0)+x.total});
+  const pn=k=>k==='cash'?t('pm_cash'):k==='card'?t('pm_card'):k==='credit'?t('opt_credit'):'—';
+  const sl={};ss.forEach(x=>{if(x.seller)sl[x.seller]=(sl[x.seller]||0)+x.total});
+  const low=db.products.filter(p=>p.qty<=p.min).map(p=>p.name);
+  let out=(db.biz&&db.biz.name?db.biz.name:'1T')+' — '+t('h_day')+'\n'+d.toLocaleDateString()+'\n\n';
+  out+=t('h_sales')+': '+ss.length+'\n'+t('lbl_revenue')+': '+money(rev)+'\n';
+  if(disc)out+=t('lbl_discount')+': −'+money(disc)+'\n';
+  out+=t('h_profit')+': '+money(prof)+'\n';
+  if(exp)out+=t('h_exp')+': −'+money(exp)+'\n';
+  out+=t('lbl_net')+': '+money(prof-exp)+'\n';
+  if(Object.keys(pay).length)out+='\n'+t('h_pay')+':\n'+Object.entries(pay).map(([k,v])=>'  '+pn(k)+': '+money(v)).join('\n')+'\n';
+  if(Object.keys(sl).length)out+='\n'+t('h_sellers')+':\n'+Object.entries(sl).map(([k,v])=>'  '+k+': '+money(v)).join('\n')+'\n';
+  if(low.length)out+='\n'+t('h_low_stock')+': '+low.join(', ')+'\n';
+  return out;
+}
+function receiptText(s){
+  const biz=db.biz&&db.biz.name?db.biz.name+(db.biz.tax?'\n'+t('lbl_biz_tax')+': '+db.biz.tax:'')+(db.biz.address?'\n'+db.biz.address:'')+'\n':'1T\n';
+  const lines=s.items.map(i=>`${i.n} × ${i.q} — ${money(i.pr*i.q)}`).join('\n');
+  const cl=s.cl?(db.clients.find(c=>c.id===s.cl)||{}).name:'';
+  return `${biz}${fmt(s.ts)}${cl?'\n'+t('lbl_client')+': '+cl:''}${s.seller?'\n'+t('lbl_seller_short')+': '+s.seller:''}\n\n${lines}\n\n${s.disc?t('lbl_subtotal')+': '+money(s.sub)+'\n'+t('lbl_discount')+': −'+money(s.disc)+'\n':''}${t('h_sales')}: ${money(s.total)}${s.paid===false?' ('+t('opt_credit')+')':''}`;
+}
+function shareSale(id){
+  const s=db.sales.find(x=>x.id===id);if(!s)return;
+  const text=receiptText(s);
+  if(navigator.share){navigator.share({text}).catch(()=>{});return}
+  const b=new Blob([text],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='1T-'+s.id.slice(0,8)+'.txt';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function refundSale(id){
+  const s=db.sales.find(x=>x.id===id);if(!s||s.refunded)return;
+  if(!confirm(t('confirm_refund')))return;
+  s.items.forEach(i=>{const p=db.products.find(x=>x.id===i.pid);if(p)p.qty+=i.q});
+  if(s.paid===false&&s.cl){const c=db.clients.find(x=>x.id===s.cl);if(c)c.debt=Math.max(0,(c.debt||0)-s.total)}
+  s.refunded=true;
+  save();go();hap();toast(t('toast_refunded'));
+}
+function ratesForm(){
+  dlg(t('h_rates'),`${['USD','EUR','CNY'].map(c=>`<label>${CUR[c].n} (${CUR[c].s})<input class="in" name="${c}" type="number" step="0.01" min="0.01" inputmode="decimal" required value="${db.rates[c]}"></label>`).join('')}`,t('btn_save'),fd=>{
+    ['USD','EUR','CNY'].forEach(c=>{const v=+fd.get(c);if(v>0)db.rates[c]=v});
+    save();go();
+  });
+}
+function vSet(){
+  const names=NAMES[lang]||NAMES.ru;
+  const themes=[['system',t('theme_system')],['light',t('theme_light')],['dark',t('theme_dark')]];
+  return `<h3>${t('settings_theme_label')}</h3>${themes.map(([k,n])=>`<div class="card it" data-theme-set="${k}" style="cursor:pointer${db.theme===k?';background:var(--panel)':''}"><span>${n}</span>${db.theme===k?'<b>✓</b>':''}</div>`).join('')}
+  <h3>${t('settings_lang_label')}</h3>${LANG_ORDER.map(c=>`<div class="card it" data-lang="${c}" style="cursor:pointer${lang===c?';background:var(--panel)':''}"><span>${names[c]}</span>${lang===c?'<b>✓</b>':''}</div>`).join('')}
+  <h3>${t('settings_biz_label')}</h3><div class="card"><p class="mut" style="margin-top:0">${t('biz_note')}</p>${db.biz.name?`<div class="it"><b>${esc(db.biz.name)}</b></div>${db.biz.tax?`<small class="mut">${t('lbl_biz_tax')}: ${esc(db.biz.tax)}</small>`:''}${db.biz.address?`<small class="mut">${esc(db.biz.address)}</small>`:''}`:''}<div class="row"><button class="b sec" style="width:100%" data-biz>${t('btn_edit_biz')}</button></div></div>`;
+}
+function bizForm(){
+  const b=db.biz;
+  dlg(t('settings_biz_label'),`<p class="mut" style="margin:0 0 8px">${t('biz_note')}</p><label>${t('lbl_biz_name')}<input class="in" name="name" value="${esc(b.name||'')}"></label><label>${t('lbl_biz_tax')}<input class="in" name="tax" value="${esc(b.tax||'')}"></label><label>${t('lbl_biz_address')}<input class="in" name="address" value="${esc(b.address||'')}"></label>`,t('btn_save'),fd=>{
+    db.biz={name:fd.get('name').trim(),tax:fd.get('tax').trim(),address:fd.get('address').trim()};
+    save();go();
+  });
+}
+function applyTheme(){
+  if(db.theme==='light'||db.theme==='dark')document.documentElement.setAttribute('data-theme',db.theme);
+  else document.documentElement.removeAttribute('data-theme');
+}
+function exportDb(){
+  db.lastBackup=Date.now();save();
+  const b=new Blob([JSON.stringify({...db,photos})],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='1T-база-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function exportProductsList(){
+  const groups={};
+  db.products.forEach(p=>{const k=p.cat||t('cat_none');(groups[k]=groups[k]||[]).push(p)});
+  let out='1T — '+t('nav_prod')+' ('+new Date().toLocaleDateString()+')\n\n';
+  Object.keys(groups).sort().forEach(k=>{
+    out+=k+':\n';
+    groups[k].slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{
+      out+='  '+p.name+' — '+curMoney(p.price,p.cur)+(p.cur&&p.cur!=='UAH'?' (≈'+money(priceUAH(p))+')':'')+' · '+p.qty+' '+unitN(p.unit)+'\n';
+    });
+    out+='\n';
+  });
+  const b=new Blob([out],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='1T-'+t('nav_prod').toLowerCase()+'-'+new Date().toISOString().slice(0,10)+'.txt';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+$('#f').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  file.text().then(t=>{
+    const o=JSON.parse(t);
+    if(!Array.isArray(o.products)||!Array.isArray(o.clients)||!Array.isArray(o.sales))throw 0;
+    if(!confirm('Заменить текущую базу данными из файла?'))return;
+    if(o.photos&&typeof o.photos==='object'){photos=o.photos;savePhotos();(async()=>{for(const id of Object.keys(photos))await photoPush(id)})()}delete o.photos;
+    db=o;migrate();applyTheme();cart={};save();go();toast('База загружена');
+  }).catch(()=>toast('Файл не похож на базу 1T'));
+};
+/* ---------- Общее ---------- */
+function go(fade){
+  const app=$('#app');
+  const render=()=>{
+    $('nav').innerHTML=TABS.map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t('nav_'+k)}${k==='rep'&&backupDue()?' •':''}</button>`).join('');
+    app.innerHTML={sale:vSale,prod:vProd,arch:vArch,cli:vCli,rep:vRep,set:vSet}[tab]();
+    cartBar();
+    if(fade)requestAnimationFrame(()=>app.classList.remove('f'));
+  };
+  if(fade){app.classList.add('f');setTimeout(render,110)}else render();
+}
+function hap(){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.impactOccurred('light')}catch(e){}}
+document.addEventListener('input',e=>{
+  if(e.target.name==='sku'){const d=e.target.value.replace(/\D/g,'');if(d!==e.target.value)e.target.value=d;return}
+  if(e.target.id!=='q')return;
+  q=e.target.value;
+  const r={sale:saleList,prod:prodList,arch:archList,cli:(cliView==='sup'?supList:cliList),rep:histList}[tab];
+  if(r)$('#list').innerHTML=r();
+});
+document.addEventListener('click',e=>{
+  const g=k=>{const el=e.target.closest('['+k+']');return el&&el.getAttribute(k)};
+  let v;
+  if(v=g('data-tab')){if(v!==tab){tab=v;q='';repView='main';prodView='list';go(true);window.scrollTo(0,0)}}
+  else if(g('data-hist')!==null){repView='hist';q='';go();window.scrollTo(0,0)}
+  else if(g('data-back')!==null){repView='main';q='';go()}
+  else if(g('data-day')!==null)shareText(dayReport(),'1T-'+new Date().toISOString().slice(0,10)+'.txt');
+  else if(g('data-expadd')!==null)expForm();
+  else if(v=g('data-expdel')){if(confirm(t('btn_delete')+'?')){db.expenses=db.expenses.filter(x=>x.id!==v);save();go()}}
+  else if(g('data-invopen')!==null){prodView='inv';go();window.scrollTo(0,0)}
+  else if(g('data-invback')!==null){prodView='list';go()}
+  else if(g('data-invapply')!==null)applyInv();
+  else if(g('data-backup')!==null){exportDb();go()}
+  else if(g('data-snooze')!==null){db.backupSnooze=Date.now()+7*864e5;save();go()}
+  else if(g('data-catf')!==null){catF=g('data-catf');refreshList()}
+  else if(v=g('data-inc')){const p=db.products.find(x=>x.id===v);if((cart[v]||0)<p.qty){cart[v]=(cart[v]||0)+1;hap()}else toast(t('h_low_stock'));$('#list').innerHTML=saleList();cartBar()}
+  else if(v=g('data-dec')){if(cart[v]){cart[v]--;hap()}$('#list').innerHTML=saleList();cartBar()}
+  else if(v=g('data-qty'))qtyForm(v);
+  else if(g('data-clr')!==null){cart={};$('#list').innerHTML=saleList();cartBar()}
+  else if(g('data-co')!==null)checkout();
+  else if(v=g('data-pin')){const p=db.products.find(x=>x.id===v);if(p){p.pin=!p.pin;save();go()}}
+  else if(v=g('data-stock'))stockForm(v);
+  else if(v=g('data-ep'))prodForm(v);
+  else if(v=g('data-pay'))payDebt(v);
+  else if(v=g('data-ec'))cliForm(v);
+  else if(v=g('data-add'))v==='p'?prodForm():v==='a'?archForm():v==='s'?supForm():cliForm();
+  else if(v=g('data-es'))supForm(v);
+  else if(v=g('data-pmode')){db.priceMode=v;save();go()}
+  else if(g('data-purchase')!==null)purchaseForm();
+  else if(v=g('data-cview')){cliView=v;q='';go()}
+  else if(v=g('data-mv'))moveToProduct(v);
+  else if(v=g('data-ea'))archForm(v);
+  else if(v=g('data-rep')){if(v!==repPeriod){repPeriod=v;go(true)}}
+  else if(g('data-exp')!==null)exportDb();
+  else if(g('data-explist')!==null)exportProductsList();
+  else if(g('data-imp')!==null)$('#f').click();
+  else if(g('data-rates')!==null)ratesForm();
+  else if(v=g('data-refund')){refundSale(v)}
+  else if(v=g('data-share'))shareSale(v);
+  else if(g('data-biz')!==null)bizForm();
+  else if(v=g('data-theme-set')){if(v!==db.theme){db.theme=v;applyTheme();save();go(true)}}
+  else if(v=g('data-lang')){if(v!==lang){lang=v;db.lang=v;save();go(true)}}
+});
+if(TG){TG.ready();TG.expand()}
+if(TG||/Telegram/i.test(navigator.userAgent))document.documentElement.style.setProperty('--navpad','16px');
+const splashStart=Date.now();
+function hideSplash(){
+  const el=$('#splash');if(!el)return;
+  const wait=Math.max(0,300-(Date.now()-splashStart));
+  setTimeout(()=>{el.classList.add('hide');setTimeout(()=>el.remove(),260)},wait);
+}
+setTimeout(hideSplash,6000); // подстраховка: сплэш не должен висеть дольше этого, что бы ни пошло не так
+(async()=>{try{await cloudLoad()}catch(e){}go();hideSplash();cloudPhotos()})();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
