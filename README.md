@@ -45,3 +45,4 @@ The application runs entirely in the browser as a Progressive Web App, requiring
 ## Disclaimer
 
 1T is an independent project and is not affiliated with, endorsed by, or connected to 1C Company or any of its products.
+Link https://1t-accounting-department.github.io/1T-Special-Pro-Plus/
